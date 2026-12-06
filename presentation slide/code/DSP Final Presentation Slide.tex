@@ -1,0 +1,1224 @@
+\PassOptionsToPackage{table}{xcolor}
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ==================== PACKAGES ====================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,colortbl,multirow}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric}
+\pgfplotsset{compat=1.18}
+
+% ==================== COLORS / THEME ====================
+\definecolor{uapblue}{RGB}{0,45,98}
+\definecolor{uapgold}{RGB}{200,155,60}
+\definecolor{accentred}{RGB}{200,50,50}
+\definecolor{softgreen}{RGB}{60,140,90}
+
+\usetheme{default}
+\setbeamercolor{structure}{fg=uapblue}
+\setbeamercolor{frametitle}{fg=white,bg=uapblue}
+\setbeamercolor{block title}{fg=white,bg=uapblue}
+\setbeamercolor{block body}{bg=uapblue!6}
+\setbeamercolor{block title alerted}{fg=white,bg=accentred}
+\setbeamercolor{block body alerted}{bg=accentred!6}
+\setbeamercolor{block title example}{fg=white,bg=softgreen}
+\setbeamercolor{block body example}{bg=softgreen!7}
+\setbeamercolor{alerted text}{fg=accentred}
+\setbeamercolor{itemize item}{fg=uapgold}
+\setbeamercolor{enumerate item}{fg=uapgold}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}[triangle]
+\setbeamertemplate{itemize subitem}[circle]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamerfont{block title}{size=\small,series=\bfseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamersize{text margin left=0.9cm,text margin right=0.9cm}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3.2ex,dp=1.4ex,leftskip=0.9cm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}%
+  \vskip 0.2cm}
+\setbeamertemplate{footline}{%
+  \hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1.125ex,leftskip=0.9cm,rightskip=0.9cm]{footline}
+  \color{uapblue}\scriptsize \raisebox{4pt}[0pt][0pt]{EEE 312 \;|\; Voice-Based Secure Access System using DSP} \hfill \raisebox{4pt}[0pt][0pt]{University of Asia Pacific \;|\; \insertframenumber/\inserttotalframenumber}
+  \end{beamercolorbox}}}
+
+\pgfplotsset{rpt/.style={grid=major,grid style={gray!25},
+  tick label style={font=\scriptsize},label style={font=\footnotesize},
+  legend style={font=\scriptsize,draw=none,fill=none},axis line style={thick}}}
+
+% ==================== HELPERS ====================
+\newcommand{\fn}[1]{\texttt{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\tableheader}[1]{\textcolor{white}{\textbf{#1}}}
+% table style: header row coloured, zebra rows
+\newcommand{\tablestyle}[1][1.3]{\renewcommand{\arraystretch}{#1}\rowcolors{2}{white}{uapblue!6}}
+\newcommand{\hrow}{\rowcolor{uapblue}}
+% screenshot placeholder
+\newcommand{\shot}[3][0.95]{%
+  \IfFileExists{figures/#2.png}{\includegraphics[width=#1\linewidth,height=2.7cm,keepaspectratio]{figures/#2.png}}%
+  {\fcolorbox{gray!60}{white}{\parbox[c][2.5cm][c]{#1\linewidth}{\centering\color{gray}\itshape #3\\[2pt]\footnotesize\texttt{figures/\detokenize{#2}.png}}}}}
+% KPI tile
+\newcommand{\kpi}[3]{\begin{tikzpicture}\node[draw=#3,fill=#3!8,rounded corners=4pt,minimum width=3.9cm,minimum height=1.8cm,align=center,inner sep=4pt]
+  {{\Huge\bfseries\color{#3}#1}\\[2pt]{\small #2}};\end{tikzpicture}}
+\newcommand{\kpiuniform}[3]{\begin{tikzpicture}\node[draw=#3,fill=#3!8,rounded corners=4pt,minimum width=3.8cm,minimum height=1.8cm,text width=3.4cm,align=center,inner sep=4pt]
+  {{\Large\bfseries\color{#3}#1}\\[2pt]{\small #2}};\end{tikzpicture}}
+
+% ==================== TITLE ====================
+\title{Voice-Based Secure Access System using DSP}
+\author{}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \centering
+  \vspace{0.2cm}
+  {\color{uapgold}\rule{\textwidth}{1.4pt}}\\[0.35cm]
+  {\large\bfseries\color{uapblue} University of Asia Pacific \;|\; Department of EEE}\\[0.1cm]
+  {\normalsize Complex Engineering Problem (CEP) Presentation \;--\; EEE 312, Digital Signal Processing Lab}\\[0.4cm]
+  {\huge\bfseries\color{uapblue} Voice-Based Secure Access System\\using Digital Signal Processing\par}
+  \vspace{0.2cm}
+  {\normalsize\itshape Text-independent speaker verification with MFCC, nearest-frame matching\\and an EER-calibrated threshold}\\[0.3cm]
+  {\color{uapgold}\rule{\textwidth}{1.4pt}}\\[0.4cm]
+  {\small
+  \begin{tabular}{@{}L{0.5\textwidth}L{0.4\textwidth}@{}}
+  \textbf{\color{uapblue}Presented by} & \textbf{\color{uapblue}Supervised by}\\[2pt]
+  Protick Nowsherowa Khandkar (23208043) & Ibnur Nur Akash\\
+  Md.\ Iftekhar Islam Hridoy (23208122) & Lecturer, Department of EEE\\
+  Md Nabil Islam (23208123) & 03.12.2026\\
+  \end{tabular}}
+\end{frame}
+
+% ==================== OUTLINE ====================
+\begin{frame}{Outline}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{enumerate}\setlength{\itemsep}{5pt}
+  \item Problem and requirements
+  \item Dataset and protocol
+  \item System architecture
+  \item DSP pipeline, step by step
+  \item Speaker model and decision
+  \item Code architecture, section by section
+\end{enumerate}
+\column{0.5\textwidth}
+\begin{enumerate}\setcounter{enumi}{6}\setlength{\itemsep}{5pt}
+  \item GUI demonstration
+  \item Results and analysis
+  \item Pros, cons and difficulty
+  \item Novelty and syllabus coverage
+  \item Ethics and future work
+  \item Conclusion
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+% ==================== 1. PROBLEM ====================
+\begin{frame}{Motivation and Problem Statement}
+\begin{columns}[T]
+\column{0.47\textwidth}
+\begin{block}{Why voice?}
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item Keys, PINs and passwords can be lost, shared or stolen
+  \item Voice needs only a microphone; contact-free and remote
+  \item Speech carries \alert{what} is said and \alert{who} says it
+  \item DSP can separate identity from content
+\end{itemize}
+\end{block}
+\column{0.51\textwidth}
+\begin{block}{Problem statement}
+Design a DSP system that
+\begin{enumerate}\setlength{\itemsep}{3pt}
+  \item grants access only to an \alert{enrolled speaker}, whatever sentence is spoken
+  \item rejects impostors, even those \alert{repeating the same words}
+  \item detects \alert{gender} from pitch and PSD
+  \item works under \alert{noise}
+  \item provides a \alert{GUI} and a statistical evaluation
+\end{enumerate}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Requirements}
+\centering
+\tablestyle
+\begin{tabular}{C{1cm}L{6.2cm}L{5.8cm}}
+\hrow \tableheader{ID} & \tableheader{Requirement} & \tableheader{Verification}\\
+R1 & Authenticate the speaker, any sentence & 3 enrolment sentences, different test sentence\\
+R2 & Reject impostors, incl.\ same phrase & Same-phrase dataset: FAR, FRR, EER\\
+R3 & Reveal secret only on GRANTED & GUI banner test\\
+R4 & Detect gender from pitch and PSD & ACF and HPS $F_0$\\
+R5 & Operate under noise & Accuracy vs.\ SNR, with and without MA filter\\
+R6 & GUI: record, enrol, verify, display & Six buttons, four plots, banner\\
+R7 & Statistical evaluation ($\ge$20 speakers) & \fn{evaluateDataset}: 5 experiments\\
+R8 & Run in base MATLAB & No toolbox function used\\
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Why It Is a Complex Engineering Problem}
+\centering
+\tablestyle
+\begin{tabular}{L{3.4cm}L{9.6cm}}
+\hrow \tableheader{Attribute} & \tableheader{How it appears in this project}\\
+WP1 Depth of knowledge & Sampling, FIR filters, $z$-transform, FFT, windows, correlation, Mel scale, cepstrum, biometric statistics\\
+WP2 Conflicting requirements & Low FAR vs.\ low FRR; noise suppression vs.\ loss of speech detail\\
+WP3 Depth of analysis & $L$, $\tau$, frame size and VAD gate need modelling and experiments\\
+WP4 Unfamiliar issues & Speaker variability, room noise, same-phrase impostor attack\\
+WP5/6 Stakeholders & Convenience vs.\ security, resolved with the $\tau$ slider\\
+WP7 Interdependence & Filter $\rightarrow$ MFCC $\rightarrow$ distance $\rightarrow$ threshold $\rightarrow$ decision\\
+\end{tabular}
+\end{frame}
+
+% ==================== 2. DATASET ====================
+\begin{frame}{Dataset and Evaluation Protocol}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{block}{Data collected}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{25 speakers}, 16 kHz, mono
+  \item \textbf{8 sentences per speaker}
+  \begin{itemize}
+    \item 3 enrolment: \emph{different} sentences
+    \item 5 test: the \emph{same} phrase for all
+  \end{itemize}
+  \item \textbf{3 persons enrolled} in the live GUI demo
+\end{itemize}
+\end{block}
+\begin{alertblock}{Folder layout}
+\footnotesize\texttt{dataset/<speaker>/enroll\_1..3.wav}\\
+\texttt{dataset/<speaker>/test\_1..5.wav}
+\end{alertblock}
+\column{0.5\textwidth}
+\begin{block}{Verification trials}
+Each test utterance claims every enrolled user: genuine and impostor distance scores.
+\end{block}
+\begin{exampleblock}{Same-phrase attack}
+Every impostor says exactly the authorised words: the hardest case.
+\end{exampleblock}
+\begin{block}{Metrics}
+FAR, FRR, EER, balanced accuracy, $2{\times}2$ and $N{\times}N$ confusion matrices, open-set rates
+\end{block}
+\end{columns}
+\end{frame}
+
+% ==================== 3. ARCHITECTURE ====================
+\begin{frame}{System Architecture}
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=uapblue,fill=uapblue!10,rounded corners=3pt,minimum height=1.15cm,text width=1.95cm,align=center,font=\footnotesize},
+  ok/.style={blk,draw=softgreen,fill=softgreen!15},
+  db/.style={blk,draw=uapgold,fill=uapgold!20},
+  arr/.style={-{Stealth[length=2mm]},thick,uapblue}]
+  \node[blk] (e1) {3 sentences (6 s each)};
+  \node[blk,right=0.45cm of e1] (e2) {Front-end: MFCC};
+  \node[blk,right=0.45cm of e2] (e3) {Pool frames, keep $\le$800};
+  \node[blk,right=0.45cm of e3] (e4) {Suggest $\tau$ at EER};
+  \node[db,right=0.45cm of e4] (e5) {Voice models (.mat)};
+  \draw[arr] (e1)--(e2); \draw[arr] (e2)--(e3); \draw[arr] (e3)--(e4); \draw[arr] (e4)--(e5);
+  \node[blk,below=2.3cm of e1] (v1) {Any speech (4 s)};
+  \node[blk,right=0.3cm of v1] (v2) {Front-end: MFCC};
+  \node[blk,right=0.3cm of v2] (v3) {Nearest enrolled frame};
+  \node[blk,right=0.3cm of v3] (v4) {Mean distance $d$};
+  \node[blk,right=0.3cm of v4] (v5) {$d<\tau$ ?};
+  \node[ok,right=0.3cm of v5] (v6) {GRANT + secret};
+  \draw[arr] (v1)--(v2); \draw[arr] (v2)--(v3); \draw[arr] (v3)--(v4); \draw[arr] (v4)--(v5); \draw[arr] (v5)--(v6);
+  \draw[arr,dashed,uapgold] (e5.south) -- ++(0,-0.75) -| (v3.north);
+  \node[font=\small\bfseries,uapblue,anchor=west] at ([yshift=0.55cm]e1.north west) {Enrolment path};
+  \node[font=\small\bfseries,uapblue,anchor=west] at ([yshift=0.55cm]v1.north west) {Verification path};
+\end{tikzpicture}
+
+\vspace{0.4cm}
+\small Both paths share the \alert{same front-end}, so templates and test vectors live in the same feature space.
+\end{frame}
+
+\begin{frame}{Design Decisions and Alternatives}
+\centering
+\tablestyle[1.25]
+\footnotesize
+\begin{tabular}{L{1.9cm}L{3.5cm}L{2.7cm}L{4.6cm}}
+\hrow \tableheader{Item} & \tableheader{Alternatives} & \tableheader{Chosen} & \tableheader{Reason}\\
+Feature & Raw wave, FFT, MFCC & MFCC $c_1..c_{13}$ & Compact, perceptual; $c_0$ dropped\\
+Speaker model & Mean vector, stored frames & Stored frames ($\le$800) & Text independent\\
+Matcher & Mean, nearest frame, DTW, GMM & Nearest frame & No training needed\\
+Window & Rectangular, Hamming & Hamming & Sidelobes $-43$ dB vs $-13$ dB\\
+Denoising & MA, Wiener, spectral subtr. & MA ($L=3$) & FIR convolution from syllabus\\
+Pitch & ACF, PSD peak, HPS & ACF + HPS & ACF primary, HPS cross-check\\
+Threshold & Fixed, EER-calibrated & EER-calibrated & From enrolment, live slider\\
+\end{tabular}
+\end{frame}
+
+% ==================== 4. PIPELINE ====================
+\begin{frame}{DSP Pipeline Overview (4 s recording)}
+\centering
+\tablestyle[1.1]
+\footnotesize
+\begin{tabular}{C{0.6cm}L{3.6cm}L{4.6cm}C{2.4cm}}
+\hrow \tableheader{\#} & \tableheader{Operation} & \tableheader{Purpose} & \tableheader{Output size}\\
+1 & DC removal & Remove microphone bias & $64000\times1$\\
+2 & Moving average, $L=3$ & Reduce additive noise & $64000\times1$\\
+3 & Pre-emphasis & Flatten $-6$ dB/octave tilt & $64000\times1$\\
+4 & Framing 20 ms / hop 10 ms & Quasi-stationary analysis & $320\times399$\\
+5 & Energy + VAD (25 dB) & Discard silence & $320\times n_v$\\
+6 & Hamming + FFT (512) & Power spectrum & $257\times n_v$\\
+7 & Mel filterbank (26) & Perceptual frequency warp & $26\times n_v$\\
+8 & Log + DCT & Envelope, $c_1..c_{13}$ & $13\times n_v$\\
+9 & Nearest-frame matching & Mean distance per model & $1\times U$\\
+10 & Threshold decision & Grant / deny, reveal secret & scalar\\
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Steps 1--3: Acquisition, DC Removal, Moving-Average Filter}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\small
+\textbf{Acquisition.} \fn{audiorecorder}, 16 kHz, 16-bit, mono. Nyquist 8 kHz.
+
+\textbf{DC removal}
+\[x_1[n]=x[n]-\tfrac1{N_s}\textstyle\sum_m x[m]\]
+\textbf{Moving-average FIR filter}
+\[H(z)=\tfrac1L\tfrac{1-z^{-L}}{1-z^{-1}},\quad |H(e^{j\omega})|=\left|\tfrac{\sin(\omega L/2)}{L\sin(\omega/2)}\right|\]
+\begin{itemize}
+  \item SNR gain $10\log_{10}L$ dB
+  \item First null at $f_s/L$; always stable
+\end{itemize}
+\column{0.5\textwidth}
+\begin{tikzpicture}
+\begin{axis}[rpt,width=\linewidth,height=5.4cm,xlabel={Frequency (Hz)},ylabel={$|H(f)|$ (dB)},xmin=0,xmax=8000,ymin=-40,ymax=3,legend pos=south west]
+\addplot[domain=1:8000,samples=400,very thick,uapblue]{20*log10(max(abs(sin(3*180*x/16000)/(3*sin(180*x/16000))),0.005))}; \addlegendentry{$L=3$}
+\addplot[domain=1:8000,samples=400,very thick,accentred]{20*log10(max(abs(sin(9*180*x/16000)/(9*sin(180*x/16000))),0.005))}; \addlegendentry{$L=9$}
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Moving-Average Trade-off: Noise Gain vs.\ Speech Detail}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\tablestyle
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{C{0.5cm}C{1.3cm}C{1.1cm}C{1.1cm}C{1.3cm}}
+\hrow \tableheader{$L$} & \tableheader{$-3$ dB (Hz)} & \tableheader{SNR gain} & \tableheader{1st null} & \tableheader{$|H|$ @3 kHz}\\
+2 & 4000 & 3.0 dB & 8000 & $-1.6$ dB\\
+3 & 2484 & 4.8 dB & 5333 & $-4.6$ dB\\
+5 & 1443 & 7.0 dB & 3200 & $-23.1$ dB\\
+7 & 1021 & 8.5 dB & 2286 & $-13.4$ dB\\
+9 & 792 & 9.5 dB & 1778 & $-15.6$ dB\\
+13 & 547 & 11.1 dB & 1231 & $-17.3$ dB\\
+\end{tabular}
+\column{0.4\textwidth}
+\begin{block}{Key Points}
+Longer filter $\Rightarrow$ more noise removed, but the cut-off falls and the higher formants that carry speaker identity are lost.
+\end{block}
+\begin{alertblock}{Choice}
+$L=3$ as a compromise, confirmed by the experiments.
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Step 4: Pre-emphasis}
+\begin{columns}[T]
+\column{0.48\textwidth}
+Speech spectra fall about 6 dB per octave. A two-tap FIR high-pass compensates:
+\[x_3[n]=x_2[n]-0.97\,x_2[n-1]\]
+\[|H_{pre}(e^{j\omega})|=\sqrt{1.9409-1.94\cos\omega}\]
+Gain rises from $0.03$ at 0 Hz to $1.97$ at 8 kHz; zero at $z=0.97$.
+\column{0.5\textwidth}
+\begin{tikzpicture}
+\begin{axis}[rpt,width=\linewidth,height=5.2cm,xlabel={Frequency (Hz)},ylabel={$|H_{pre}(f)|$},xmin=0,xmax=8000,ymin=0,ymax=2.2]
+\addplot[domain=0:8000,samples=200,very thick,uapblue]{sqrt(1.9409-1.94*cos(360*x/16000))};
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Step 5: Framing and Voice-Activity Detection}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Frames:} $N=320$ (20 ms), hop $H=160$ (10 ms), 50\% overlap
+\[n_f=1+\Big\lfloor\tfrac{N_s-N}{H}\Big\rfloor=399\]
+\textbf{VAD:} keep a frame only if
+\[E_m>E_{\max}\cdot10^{-25/10}\]
+i.e.\ within 25 dB of the loudest frame; at least 1 s of speech required.
+\column{0.48\textwidth}
+\centering
+\begin{tikzpicture}[x=0.41cm,y=0.55cm]
+  \foreach \i/\y/\c/\n in {0/3.0/uapblue/1,2/2.25/accentred/2,4/1.5/softgreen/3,6/0.75/uapgold/4}{
+    \draw[\c,thick,fill=\c,fill opacity=0.12] (\i,\y) rectangle (\i+4,\y+0.55);
+    \node[font=\scriptsize,\c] at (\i+2,\y+0.275) {$F_{\n}$};}
+  \draw[thick,->,gray] (0,0.5) -- (10,0.5) node[right,font=\scriptsize]{samples};
+  \draw[<->] (0,3.8) -- node[above,font=\scriptsize]{frame length: 320 samples (20 ms)} (4,3.8);
+  \draw[<->] (0,0.1) -- node[below,font=\scriptsize]{hop: 160 samples (10 ms)} (2,0.1);
+\end{tikzpicture}\\[2pt]
+{\footnotesize 50\% overlap: $H=N/2$}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Step 6: Hamming Window and Power Spectrum}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\[w[n]=0.54-0.46\cos\tfrac{2\pi n}{N-1}\]
+\[P_m[k]=\Big|\sum_{n}w[n]\,x_m[n]\,e^{-j2\pi kn/512}\Big|^2\]
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item First sidelobe: $-13$ dB $\rightarrow$ $-43$ dB
+  \item Zero padding to 512: grid $\Delta f=31.25$ Hz, no new information
+  \item One-sided spectrum: 257 bins
+\end{itemize}
+\column{0.5\textwidth}
+\begin{tikzpicture}
+\begin{axis}[rpt,width=\linewidth,height=5.2cm,xlabel={Sample index $n$},ylabel={$w[n]$},xmin=0,xmax=319,ymin=0,ymax=1.15,legend pos=south east]
+\addplot[domain=0:319,samples=2,very thick,accentred,dashed]{1}; \addlegendentry{Rectangular}
+\addplot[domain=0:319,samples=200,very thick,uapblue]{0.54-0.46*cos(360*x/319)}; \addlegendentry{Hamming}
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Step 7: Mel Filterbank}
+\begin{columns}[T]
+\column{0.4\textwidth}
+\small
+\[m(f)=2595\log_{10}\!\Big(1+\tfrac f{700}\Big)\]
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item 26 triangular (Bartlett) filters
+  \item Band 80--4000 Hz
+  \item Widths grow from 111 Hz to 585 Hz
+\end{itemize}
+\[S_m[j]=\sum_kH_j[k]\,P_m[k]\]
+\column{0.58\textwidth}
+\begin{tikzpicture}
+\begin{axis}[rpt,width=\linewidth,height=5.2cm,xlabel={Frequency (Hz)},ylabel={Filter gain},xmin=0,xmax=4200,ymin=0,ymax=1.1]
+\foreach \a/\b/\c in {80/134/191,134/191/252,191/252/318,252/318/388,318/388/463,388/463/543,463/543/628,543/628/719,628/719/817,719/817/921,817/921/1033,921/1033/1152,1033/1152/1279,1152/1279/1416,1279/1416/1561,1416/1561/1717,1561/1717/1883,1717/1883/2060,1883/2060/2250,2060/2250/2453,2250/2453/2670,2453/2670/2902,2670/2902/3150,2902/3150/3415,3150/3415/3698,3415/3698/4000}
+  {\addplot[fill=uapblue!25,fill opacity=0.6,draw=uapblue,forget plot] coordinates {(\a,0) (\b,1) (\c,0)} \closedcycle;}
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Step 8: Logarithm and DCT $\rightarrow$ MFCC}
+\centering
+\begin{tikzpicture}[
+  b/.style={draw=uapblue,fill=uapblue!10,rounded corners=3pt,minimum height=1.1cm,text width=2.2cm,align=center,font=\footnotesize},
+  g/.style={b,draw=softgreen,fill=softgreen!15},
+  arr/.style={-{Stealth[length=2mm]},thick,uapblue}]
+  \node[b] (a) {Mel energies $S_m[j]$ (26)};
+  \node[b,right=0.5cm of a] (b1) {Floor at $-30$ dB per frame};
+  \node[b,right=0.5cm of b1] (c) {Natural log};
+  \node[b,right=0.5cm of c] (d) {Orthonormal DCT-II};
+  \node[g,right=0.5cm of d] (e) {Keep $c_1..c_{13}$, drop $c_0$};
+  \foreach \x/\y in {a/b1,b1/c,c/d,d/e}{\draw[arr](\x)--(\y);}
+\end{tikzpicture}
+
+\vspace{0.4cm}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\[c_m[k]=\sum_{n=0}^{25}D[k,n]\ln S_m[n]\]
+\[D[k,n]=\sqrt{\tfrac2M}\cos\tfrac{\pi k(2n+1)}{2M}\]
+\column{0.48\textwidth}
+\begin{block}{Result}
+\small Each speech frame becomes a point $\mathbf c_m\in\mathbb R^{13}$ describing the \alert{shape of the vocal tract}. $c_0$ is dropped because it depends on microphone level.
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Step 9a: Pitch Estimation (Autocorrelation + HPS)}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{block}{Primary: normalised autocorrelation}
+\[r[\ell]=\tfrac{\sum_n x[n]\,x[n+\ell]}{\sum_n x^2[n]}\]
+\small 40 ms frames, FFT-based ACF with $2N_p$ zero padding. Peak in lag 53--229 (70--300 Hz); voiced if peak $>0.30$; median over frames.
+\end{block}
+\column{0.5\textwidth}
+\begin{block}{Cross-check: harmonic product spectrum}
+\[\mathrm{HPS}(f)=P(f)\,P(2f)\,P(3f)\]
+\small Aligns all harmonics at $F_0$; avoids the second-harmonic error of male voices. Used as fallback if no frame is voiced.
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Step 9b: Gender Detection}
+\begin{columns}[T]
+\column{0.4\textwidth}
+\[\text{gender}=\begin{cases}\text{Male},&F_0<165~\text{Hz}\\\text{Female},&F_0\ge165~\text{Hz}\end{cases}\]
+\begin{alertblock}{Note}
+\small Gender is reported only. It is \alert{not} part of the access rule.
+\end{alertblock}
+\column{0.58\textwidth}
+\centering
+\begin{tikzpicture}[x=0.027cm,y=0.75cm]
+  \draw[thick,->] (0,0) -- (235,0);
+  \foreach \f in {100,150,200,250,300}{\draw (\f-70,0.1)--(\f-70,-0.1) node[below,font=\scriptsize]{\f};}
+  \node[font=\scriptsize,anchor=north] at (118,-0.6) {$F_0$ (Hz)};
+  \fill[uapblue!30,draw=uapblue] (15,0.4) rectangle (110,1.0);
+  \node[font=\scriptsize] at (62,0.7) {Male 85--180};
+  \fill[accentred!25,draw=accentred] (95,1.2) rectangle (185,1.8);
+  \node[font=\scriptsize] at (140,1.5) {Female 165--255};
+  \draw[very thick,uapgold,dashed] (95,0) -- (95,2.3);
+  \node[font=\scriptsize,uapgold!70!black,above] at (95,2.3) {165 Hz};
+\end{tikzpicture}\\[2pt]
+{\footnotesize Typical adult ranges overlap; the split is 165 Hz}
+\end{columns}
+\end{frame}
+
+% ==================== 5. MODEL ====================
+\begin{frame}{The Same-Phrase Problem}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{alertblock}{Mean-vector model (baseline)}
+\small One mean MFCC per speaker mostly measures \alert{phonetic content}. Different speakers saying the same words look similar; the same speaker saying new words looks different.
+\end{alertblock}
+\vspace{0.1cm}
+{\centering\small $\Rightarrow$ EER \textbf{16.31\%}\par}
+\column{0.48\textwidth}
+\begin{exampleblock}{Frame matching (proposed)}
+\small Keep individual frames ($\le$800 per user). A frame of /a/ can match an enrolled /e/ if the \alert{vocal tract is the same}: content averages out, identity remains.
+\end{exampleblock}
+\vspace{0.1cm}
+{\centering\small $\Rightarrow$ EER \textbf{9.10\%}\par}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Frame Matching and Decision Rule}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\textbf{Asymmetric nearest-neighbour distance}
+\[d(\mathcal X,\mathcal C_u)=\frac1T\sum_{t=1}^{T}\min_{\mathbf c'\in\mathcal C_u}\|\mathbf c_t-\mathbf c'\|_2\]
+\textbf{Fast computation (one matrix product)}
+\[\|\mathbf x-\mathbf c\|^2=\|\mathbf x\|^2+\|\mathbf c\|^2-2\,\mathbf x^{T}\mathbf c\]
+\column{0.43\textwidth}
+\begin{block}{Decision}
+accept $\iff d<\tau$
+\end{block}
+\begin{itemize}\small\setlength{\itemsep}{3pt}
+  \item \emph{Verification:} claimed user
+  \item \emph{Identification:} closest user (open set)
+  \item Secret revealed only on acceptance
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Threshold: FAR, FRR and EER}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\small
+\[\mathrm{FAR}=\Pr\{d_{imp}<\tau\},\quad \mathrm{FRR}=\Pr\{d_{gen}\ge\tau\}\]
+\[\mathrm{Acc}_{bal}=100\Big[1-\tfrac12(\mathrm{FAR}+\mathrm{FRR})\Big]\%\]
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item Raising $\tau$: FAR up, FRR down
+  \item EER: $\mathrm{FAR}(\tau)=\mathrm{FRR}(\tau)$
+  \item At EER: accuracy $=100-\mathrm{EER}$
+\end{itemize}
+\column{0.5\textwidth}
+\begin{tikzpicture}
+\begin{axis}[rpt,width=\linewidth,height=5cm,xlabel={Mean distance $d$},ylabel={Relative frequency},xmin=0,xmax=16,ymin=0,ymax=1.35,ytick=\empty,legend style={at={(0.5,1.02)},anchor=south,legend columns=2}]
+\addplot[domain=0:16,samples=120,very thick,softgreen]{exp(-0.5*((x-4)/1.6)^2)}; \addlegendentry{Genuine}
+\addplot[domain=0:16,samples=120,very thick,accentred]{exp(-0.5*((x-11)/2.6)^2)}; \addlegendentry{Impostor}
+\addplot[domain=7:16,samples=60,draw=none,fill=softgreen!30,forget plot]{exp(-0.5*((x-4)/1.6)^2)}\closedcycle;
+\addplot[domain=0:7,samples=60,draw=none,fill=accentred!30,forget plot]{exp(-0.5*((x-11)/2.6)^2)}\closedcycle;
+\draw[very thick,uapgold,dashed](axis cs:7,0)--(axis cs:7,1.2);
+\node[font=\scriptsize,uapgold,above] at (axis cs:7,1.2){$\tau$};
+\node[font=\scriptsize,softgreen!60!black] at (axis cs:8.6,0.2){FRR};
+\node[font=\scriptsize,accentred] at (axis cs:5.4,0.2){FAR};
+\end{axis}
+\end{tikzpicture}\\
+{\scriptsize\centering Schematic distributions\par}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Automatic Threshold Calibration}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{exampleblock}{Genuine trials}
+\small Take $t$ of user $u$ against a model built from the \emph{other} takes of $u$ (leave-one-take-out).
+\end{exampleblock}
+\begin{alertblock}{Impostor trials}
+\small Take $t$ of another user $v$ against the \emph{full} model of $u$. Same prompt for everyone, so the impostor says the authorised words.
+\end{alertblock}
+\column{0.5\textwidth}
+\centering
+\begin{tikzpicture}[
+  b/.style={draw=uapblue,fill=uapblue!10,rounded corners=3pt,minimum height=0.9cm,text width=4.4cm,align=center,font=\footnotesize},
+  arr/.style={-{Stealth[length=2mm]},thick,uapblue}]
+  \node[b] (a) {Genuine and impostor score sets};
+  \node[b,below=0.5cm of a] (b1) {Sweep 400 thresholds: FAR, FRR};
+  \node[b,below=0.5cm of b1] (c) {Pick $\tau_{EER}$ (middle of flat optimum)};
+  \node[b,below=0.5cm of c,draw=softgreen,fill=softgreen!15] (d) {Set GUI slider; operator may adjust};
+  \draw[arr](a)--(b1); \draw[arr](b1)--(c); \draw[arr](c)--(d);
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ==================== 6. CODE ====================
+\begin{frame}{Code Architecture: One File, Thirteen Parts}
+\centering
+\tablestyle[1.15]
+\footnotesize
+\begin{tabular}{C{0.8cm}L{2.8cm}L{8.4cm}}
+\hrow \tableheader{Part} & \tableheader{Name} & \tableheader{Main content}\\
+1 & Entry point & Configuration; modes \fn{collect} and \fn{evaluate}\\
+2 & GUI layout & \fn{uifigure}, six buttons, banner, four plots\\
+3 & GUI callbacks & \fn{enrollAction}, \fn{verifyAction}, \fn{genderAction}, \fn{playAction}, \fn{evalAction}\\
+4 & GUI helpers & \fn{captureVoice}, \fn{plotAnalysis}, \fn{showResult}\\
+5 & Configuration & \fn{defaultConfig}: every tunable parameter\\
+6 & DSP front-end & \fn{extractFeatures}, \fn{causalConv}, \fn{melFilterbank}, \fn{dctMatrix}\\
+7 & Pitch and gender & \fn{estimatePitch}, \fn{psdPitchHPS}, \fn{genderFromF0}\\
+8 & Speaker model & \fn{trainModel}, \fn{frameDistance}, \fn{decideAccess}\\
+9 & Model storage & \fn{loadModels}, \fn{saveModels}, \fn{findUser}\\
+10 & Data collection & \fn{collectData}, \fn{recordTake}\\
+11 & Evaluation engine & \fn{evaluateDataset}, \fn{errorCurves}, \fn{openSetID}\\
+12 & Evaluation plots & \fn{plotCore}, \fn{plotRobustness}\\
+13 & Generic helpers & \fn{getopt}, \fn{makeButton}, \fn{makeAxes}\\
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Code Architecture: Call Hierarchy}
+\centering
+\begin{tikzpicture}[
+  mode/.style={draw=uapblue,fill=uapblue,text=white,rounded corners=2pt,minimum height=0.48cm,text width=3.35cm,align=center,font=\scriptsize\bfseries,inner sep=2pt},
+  panel/.style={draw=uapblue,fill=uapblue!4,rounded corners=3pt,minimum width=3.5cm,minimum height=3.15cm,text width=3.15cm,align=center,font=\scriptsize,inner sep=5pt},
+  shared/.style={panel,draw=softgreen,fill=softgreen!8},
+  arr/.style={-{Stealth[length=1.8mm]},thick,uapblue}]
+  \node[draw=uapgold,fill=uapgold!20,rounded corners=2pt,minimum height=0.5cm,text width=3.4cm,align=center,font=\footnotesize\bfseries] (main) at (6.1,5.7) {VoiceSecureSystem};
+  \node[mode] (gui) at (1.8,4.65) {GUI mode};
+  \node[mode] (col) at (6.1,4.65) {'collect' mode};
+  \node[mode] (ev) at (10.4,4.65) {'evaluate' mode};
+  \draw[thick,uapblue] (main.south) -- (6.1,5.15);
+  \draw[thick,uapblue] (1.8,5.15) -- (10.4,5.15);
+  \draw[arr] (1.8,5.15) -- (1.8,4.94);
+  \draw[arr] (6.1,5.15) -- (6.1,4.94);
+  \draw[arr] (10.4,5.15) -- (10.4,4.94);
+  \node[panel] at (1.8,2.05) {\textbf{GUI callbacks}\\[4pt]
+    \fn{enrollAction}\\
+    \fn{verifyAction}\\
+    \fn{genderAction}\\
+    \fn{evalAction} $\rightarrow$\\
+    \fn{evaluateDataset}\\
+    \fn{playAction}, \fn{clearAction}};
+  \node[shared] at (6.1,2.05) {{\tiny\textbf{SHARED CORE}\\[3pt]
+    \fn{extractFeatures}\\
+    \fn{trainModel} $\cdot$ \fn{suggestThreshold}\\
+    \fn{decideAccess} $\cdot$ \fn{scoreModels}\\[2pt]
+    \textbf{DSP helpers}\\[-1pt]
+    \fn{causalConv} $\cdot$ \fn{frameSignal} $\cdot$ \fn{hammingWin}\\
+    \fn{melFilterbank} $\cdot$ \fn{dctMatrix}\\
+    \fn{estimatePitch} $\cdot$ \fn{psdPitchHPS}\\
+    \fn{collectData} $\cdot$ \fn{recordTake}}};
+  \node[panel] at (10.4,2.05) {{\tiny\textbf{Evaluation flow}\\[3pt]
+    \fn{evaluateDataset}\\
+    \fn{loadDataset} $\cdot$ \fn{scoreMatrix}\\
+    \fn{trainModels} $\cdot$ \fn{addNoise}\\
+    \fn{trialScores} $\cdot$ \fn{errorCurves}\\
+    \fn{openSetID}\\
+    \fn{plotCore} $\cdot$ \fn{plotRobustness}\\
+    \fn{plotIdentification}}};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Code Walk-through: Parts 1--2 (Entry Point and GUI Layout)}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{block}{Part 1: Entry point}
+\small
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item No argument $\rightarrow$ GUI
+  \item \fn{'collect'} $\rightarrow$ record dataset
+  \item \fn{'evaluate'} $\rightarrow$ statistics
+  \item All tunables in one \fn{cfg} struct
+\end{itemize}
+\end{block}
+\begin{block}{Part 2: GUI layout}
+\small
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \fn{uifigure} sized from screen size
+  \item User name field, $\tau$ slider $[0.5,15]$
+  \item Banner, four axes, status bar
+\end{itemize}
+\end{block}
+\column{0.44\textwidth}
+\tablestyle[1.2]
+\small
+\begin{tabular}{L{2.5cm}L{2.5cm}}
+\hrow \tableheader{Button} & \tableheader{Callback}\\
+Enroll & \fn{enrollAction}\\
+Verify & \fn{verifyAction}\\
+Detect Gender & \fn{genderAction}\\
+Evaluation & \fn{evalAction}\\
+Play Voice & \fn{playAction}\\
+Clear Database & \fn{clearAction}\\
+\end{tabular}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Code Walk-through: Parts 3--4 (Enrolment Flow)}
+\centering
+\begin{tikzpicture}[
+  b/.style={draw=uapblue,fill=uapblue!10,rounded corners=3pt,minimum height=1.35cm,text width=3.6cm,align=center,font=\footnotesize},
+  g/.style={b,draw=softgreen,fill=softgreen!15},
+  arr/.style={-{Stealth[length=2mm]},thick,uapblue}]
+  \node[b] (s1) {\textbf{1} Validate name\\1--32 chars};
+  \node[b,right=0.7cm of s1] (s2) {\textbf{2} 3 takes\\different prompt, 6 s\\\fn{captureVoice}};
+  \node[b,right=0.7cm of s2] (s3) {\textbf{3} \fn{extractFeatures}\\abort if too little speech};
+  \node[b,below=0.9cm of s1] (s4) {\textbf{4} \fn{trainModel}\\pool, decimate to 800, $F_0$, gender};
+  \node[b,right=0.7cm of s4] (s5) {\textbf{5} \fn{saveModels}\\\fn{voice\_models.mat}, WAV files};
+  \node[g,right=0.7cm of s5] (s6) {\textbf{6} \fn{suggestThreshold}\\EER slider (users $\ge2$)};
+  \draw[arr](s1)--(s2); \draw[arr](s2)--(s3);
+  \draw[arr](s3.south) -- ++(0,-0.45) -| (s4.north);
+  \draw[arr](s4)--(s5); \draw[arr](s5)--(s6);
+\end{tikzpicture}
+
+\vspace{0.3cm}
+\small Every callback is wrapped by \fn{safeRun}: buttons are disabled while running and re-enabled by \fn{onCleanup}, even after an error.
+\end{frame}
+
+\begin{frame}{Code Walk-through: Part 3 (Verification Flow)}
+\centering
+\begin{tikzpicture}[
+  b/.style={draw=uapblue,fill=uapblue!10,rounded corners=3pt,minimum height=1.5cm,text width=2.3cm,align=center,font=\footnotesize},
+  g/.style={b,draw=softgreen,fill=softgreen!15},
+  r/.style={b,draw=accentred,fill=accentred!10},
+  arr/.style={-{Stealth[length=2mm]},thick,uapblue}]
+  \node[b] (a) {Name given?\\yes: verify\\no: identify};
+  \node[b,right=0.45cm of a] (b1) {Check models vs.\ filter length};
+  \node[b,right=0.45cm of b1] (c) {Record 4 s of \alert{any} speech};
+  \node[b,right=0.45cm of c] (d) {\fn{extractFeatures}};
+  \node[b,right=0.45cm of d] (e) {\fn{decideAccess} $d<\tau$};
+  \draw[arr](a)--(b1); \draw[arr](b1)--(c); \draw[arr](c)--(d); \draw[arr](d)--(e);
+  \node[g,below=1.1cm of d,xshift=-1.6cm] (ok) {ACCESS GRANTED\\+ secret};
+  \node[r,below=1.1cm of d,xshift=1.6cm] (no) {ACCESS DENIED\\closest user};
+  \draw[arr,softgreen] (e.south) -- ++(0,-0.4) -| (ok.north);
+  \draw[arr,accentred] (e.south) -- ++(0,-0.4) -| (no.north);
+\end{tikzpicture}
+
+\vspace{0.2cm}
+\small \fn{decideAccess} with the live slider value is the \alert{only place} where access is granted.
+\end{frame}
+
+\begin{frame}{Code Walk-through: Part 5 (Configuration Parameters)}
+\centering
+\tablestyle[1.15]
+\footnotesize
+\begin{tabular}{L{2.7cm}L{2.3cm}L{7.6cm}}
+\hrow \tableheader{Parameter} & \tableheader{Value} & \tableheader{Meaning}\\
+\fn{fs} & 16000 Hz & Sampling rate\\
+\fn{enrollSec}, \fn{enrollTakes} & 6 s, 3 & Length and number of enrolment sentences\\
+\fn{testSec} & 4 s & Verification recording\\
+\fn{maLen} & 3 & Moving-average length $L$ (1 = off)\\
+\fn{preEmph} & 0.97 & Pre-emphasis coefficient\\
+\fn{frameMs}, \fn{hopMs} & 20, 10 ms & Frame length and hop\\
+\fn{nfft} & 512 & FFT length (zero padding)\\
+\fn{numFilters}, \fn{numCeps} & 26, 13 & Mel filters; MFCC $c_1..c_{13}$\\
+\fn{floorDb}, \fn{vadDb} & 30, 25 dB & Log floor; VAD gate\\
+\fn{maxRefFrames} & 800 & Stored frames per user\\
+\fn{tau}, \fn{thrLimits} & 2.0; [0.5, 15] & Initial threshold; slider range\\
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Code Walk-through: Part 6 (DSP Front-end \fn{extractFeatures})}
+\centering
+\tablestyle[1.25]
+\footnotesize
+\begin{tabular}{C{0.7cm}L{2.8cm}L{8.9cm}}
+\hrow \tableheader{Step} & \tableheader{Operation} & \tableheader{Key MATLAB statement}\\
+2 & DC removal & \texttt{y = y - mean(y)}\\
+3 & Moving average & \texttt{y = causalConv(y, ones(L,1)/L)}\\
+4 & Pre-emphasis & \texttt{yp = causalConv(y, [1; -cfg.preEmph])}\\
+5 & Framing + VAD & \texttt{E = sum(frE.\^{}2, 1);}\; \texttt{keep = E > max(E)*10\^{}(-vadDb/10)}\\
+6 & Window + FFT & \texttt{frP .* hammingWin(flen);}\; \texttt{abs(fft(frP, nfft, 1)).\^{}2}\\
+7 & Mel filterbank & \texttt{M = melFilterbank(cfg) * P}\\
+8 & Log floor + DCT & \texttt{C = dctMatrix(26,14) * log(M + 1e-10);}\; \texttt{mfcc = C(2:end,:)'}\\
+\end{tabular}
+
+\vspace{0.3cm}
+\begin{block}{Reading the code}
+\small Every line maps to one equation of the theory. Window, DCT matrix, Mel filters and convolution are hand-written: no toolbox is needed.
+\end{block}
+\end{frame}
+
+\begin{frame}{Code Walk-through: Part 7 (Pitch and Gender)}
+\centering
+\tablestyle[1.3]
+\small
+\begin{tabular}{L{3.2cm}L{9.5cm}}
+\hrow \tableheader{Function} & \tableheader{Role}\\
+\fn{estimatePitch} & 40 ms frames; FFT-based ACF; peak in lag 53--229; voicing threshold 0.30; median of $f_s/\ell$\\
+\fn{psdPitchHPS} & Smoothed PSD; $P(f)P(2f)P(3f)$; maximum in 70--300 Hz\\
+\fn{longTermPSD} & Welch-type averaged periodograms, 1024-point FFT, shown in GUI\\
+\fn{genderFromF0} & Male if $F_0<165$ Hz, otherwise female\\
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Code Walk-through: Part 8 (Speaker Model)}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\tablestyle[1.25]
+\small
+\begin{tabular}{L{2.7cm}L{3.4cm}}
+\hrow \tableheader{Function} & \tableheader{Role}\\
+\fn{trainModel}, \fn{buildRef} & Pool frames, decimate to 800\\
+\fn{frameDistance}, \fn{sqDist} & Distances by matrix product\\
+\fn{scoreModels} & Distance to every model\\
+\fn{decideAccess} & Grant / deny with live $\tau$\\
+\fn{suggestThreshold} & Leave-one-take-out EER\\
+\end{tabular}
+\column{0.48\textwidth}
+\begin{block}{Step 10: matching}
+\footnotesize\texttt{d = mean(sqrt(min(sqDist(X, ref), [], 2)))}
+\end{block}
+\begin{block}{Step 11: decision}
+\footnotesize\texttt{out.accept = out.dist < cfg.tau}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Code Walk-through: Parts 9--10 (Storage and Data Collection)}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{block}{Part 9: Model storage}
+\small
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \fn{loadModels}, \fn{saveModels}, \fn{findUser}
+  \item Models in \fn{voice\_models.mat}
+  \item Raw takes saved as \fn{enroll\_k.wav} in \fn{dataset/<name>}
+\end{itemize}
+\end{block}
+\column{0.5\textwidth}
+\begin{block}{Part 10: Data collection}
+\small
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \fn{collectData}, \fn{recordTake}
+  \item \fn{enroll\_1..3}: three different sentences
+  \item \fn{test\_1..5}: same phrase for every speaker
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Code Walk-through: Part 11 (Evaluation Engine)}
+\centering
+\tablestyle[1.3]
+\small
+\begin{tabular}{C{0.6cm}L{4.4cm}L{7.2cm}}
+\hrow \tableheader{\#} & \tableheader{Experiment} & \tableheader{Description}\\
+1 & Baseline scores & Distance matrix; FAR, FRR, EER, confusion matrices\\
+2 & Accuracy vs.\ number of users & 2--20 users, 10 random subsets per size\\
+3 & Model comparison & Mean-MFCC baseline vs.\ frame matching\\
+4 & Accuracy vs.\ SNR & $-5$ dB to clean, with and without MA filter\\
+5 & Accuracy vs.\ filter length & $L\in\{1,2,3,5,7,9,13\}$ at several SNR values\\
+\end{tabular}
+
+\vspace{0.3cm}
+\small Fixed random seed: identical noise in every condition, so results are repeatable.
+\end{frame}
+
+\begin{frame}{Code Walk-through: Parts 12--13 (Plots and Helpers)}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{block}{Part 12: four result windows}
+\small
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \fn{plotCore}: accuracy/FAR/FRR vs.\ $\tau$, confusion matrix, users, histograms
+  \item \fn{plotRobustness}: SNR, filter length, model comparison
+  \item \fn{plotIdentification}: $N\times N$ confusion matrix
+  \item \fn{plotFilterAnalysis}: impulse, pole-zero, responses
+\end{itemize}
+\end{block}
+\column{0.43\textwidth}
+\begin{block}{Part 13: generic helpers}
+\small
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \fn{getopt}, \fn{makeButton}
+  \item \fn{makeAxes}, \fn{resetAxes}
+  \item \fn{decorate}, \fn{closeIfValid}
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+% ==================== 7. GUI ====================
+\begin{frame}{GUI Demonstration (3 Enrolled Persons)}
+\begin{columns}[T]
+\column{0.49\textwidth}
+\centering\shot{gui_granted}{ACCESS GRANTED}\\[2pt]
+{\footnotesize Enrolled user: green banner and secret}
+\column{0.49\textwidth}
+\centering\shot{GUI Access Denied}{ACCESS DENIED}\\[2pt]
+{\footnotesize Impostor: red banner, scores above $\tau$}
+\end{columns}
+\vspace{0.3cm}
+\begin{columns}[T]
+\column{0.49\textwidth}
+\centering\shot{gui_enrol}{Enrolment}\\[2pt]
+{\footnotesize After enrolment: waveform, PSD, MFCC}
+\column{0.49\textwidth}
+\centering\shot{gui_gender}{Gender detection}\\[2pt]
+{\footnotesize $F_0$ (ACF and HPS) and gender}
+\end{columns}
+\end{frame}
+
+% ==================== 8. RESULTS ====================
+\begin{frame}{Results: Summary at the EER Operating Point}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\tablestyle[1.2]
+\small
+\begin{tabular}{L{3.6cm}C{2.4cm}}
+\hrow \tableheader{Metric} & \tableheader{Value}\\
+Speakers / filter $L$ & 25 / 3\\
+EER & \textbf{9.10\%}\\
+Threshold $\tau_{EER}$ & 3.661\\
+FAR at $\tau_{EER}$ & 8.67\%\\
+FRR at $\tau_{EER}$ & 9.52\%\\
+Balanced accuracy & 90.91\%\\
+Closed-set identification & 94.3\%\\
+\end{tabular}
+\column{0.46\textwidth}
+\textbf{Confusion matrix ($\tau=3.66$)}\\[4pt]
+\renewcommand{\arraystretch}{1.5}
+\small
+\begin{tabular}{L{1.8cm}C{1.8cm}C{1.8cm}}
+\hrow & \tableheader{Accept} & \tableheader{Reject}\\
+\textbf{Genuine} & \cellcolor{softgreen!30}TA = 95 & \cellcolor{accentred!20}FR = 10\\
+\textbf{Impostor} & \cellcolor{accentred!20}FA = 182 & \cellcolor{softgreen!30}TR = 1918\\
+\end{tabular}
+
+\vspace{0.2cm}
+\footnotesize FAR $=182/2100=8.67\%$, FRR $=10/105=9.52\%$
+\end{columns}
+\end{frame}
+
+\begin{frame}{Results: Frame Matching vs.\ Mean-MFCC Baseline}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{tikzpicture}
+\begin{axis}[rpt,ybar,width=\linewidth,height=5.4cm,symbolic x coords={Mean MFCC,Frame matching},xtick=data,ymin=0,ymax=20,ylabel={EER (\%)},bar width=1.2cm,enlarge x limits=0.5,nodes near coords,nodes near coords style={font=\footnotesize}]
+\addplot[fill=accentred!60,draw=accentred] coordinates {(Mean MFCC,16.31)};
+\addplot[fill=softgreen!70,draw=softgreen] coordinates {(Frame matching,9.10)};
+\end{axis}
+\end{tikzpicture}
+\column{0.48\textwidth}
+\begin{block}{Analysis}
+\small
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item EER falls from \textbf{16.3\% to 9.1\%}, a 44\% relative reduction
+  \item Mean vector compares phonetic content, so same-phrase impostors look genuine
+  \item Frame matching keeps identity and ignores content
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Results: Effect of Noise and Moving-Average Filter}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{tikzpicture}
+\begin{axis}[rpt,width=\linewidth,height=5.2cm,xlabel={SNR (dB)},ylabel={Balanced accuracy (\%)},xmin=-5,xmax=35,ymin=45,ymax=95,xtick={-5,0,5,10,15,20,30,35},xticklabels={-5,0,5,10,15,20,30,clean},legend pos=south east]
+\addplot[very thick,uapblue,mark=*] coordinates {(-5,52)(0,55)(5,56)(10,56)(15,69)(20,81)(30,89)(35,91)}; \addlegendentry{No MA ($L=1$)}
+\addplot[very thick,accentred,mark=square*] coordinates {(-5,50)(0,49)(5,49)(10,56)(15,73)(20,81)(30,88)(35,91)}; \addlegendentry{MA ($L=3$)}
+\end{axis}
+\end{tikzpicture}
+\column{0.48\textwidth}
+\begin{itemize}\small\setlength{\itemsep}{4pt}
+  \item Accuracy collapses below 10 dB SNR
+  \item MA helps at 15 dB (+4 points), neutral at 20 dB
+  \item Slightly worse at very low SNR: models are enrolled on \alert{clean} speech
+\end{itemize}
+\vspace{0.1cm}
+\tablestyle[1.15]
+\scriptsize
+\begin{tabular}{@{}L{1cm}C{0.45cm}C{0.45cm}C{0.45cm}C{0.45cm}C{0.45cm}C{0.45cm}C{0.45cm}@{}}
+\hrow \tableheader{SNR} & \tableheader{0} & \tableheader{5} & \tableheader{10} & \tableheader{15} & \tableheader{20} & \tableheader{30} & \tableheader{$\infty$}\\
+$L=1$ & 55 & 56 & 56 & 69 & 81 & 89 & 91\\
+$L=3$ & 49 & 49 & 56 & 73 & 81 & 88 & 91\\
+\end{tabular}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Results: Accuracy vs.\ Filter Length $L$}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{tikzpicture}
+\begin{axis}[rpt,width=\linewidth,height=5.4cm,xlabel={Filter length $L$},ylabel={Accuracy (\%)},xtick={1,2,3,5,7,9,13},ymin=48,ymax=96,legend style={at={(0.5,1.03)},anchor=south,legend columns=4}]
+\addplot[very thick,uapblue,mark=*] coordinates {(1,55)(2,54)(3,52)(5,55)(7,56)(9,57)(13,55)}; \addlegendentry{5 dB}
+\addplot[very thick,accentred,mark=square*] coordinates {(1,57)(2,60)(3,61)(5,64)(7,65)(9,64)(13,70)}; \addlegendentry{10 dB}
+\addplot[very thick,uapgold,mark=triangle*] coordinates {(1,83)(2,82)(3,85)(5,84)(7,86)(9,87)(13,83)}; \addlegendentry{20 dB}
+\addplot[very thick,softgreen,mark=diamond*] coordinates {(1,89)(2,89)(3,91)(5,92)(7,93)(9,90)(13,83)}; \addlegendentry{clean}
+\end{axis}
+\end{tikzpicture}
+\column{0.46\textwidth}
+\tablestyle[1.15]
+\scriptsize
+\begin{tabular}{L{1cm}C{0.5cm}C{0.5cm}C{0.5cm}C{0.5cm}C{0.5cm}C{0.5cm}C{0.5cm}}
+\hrow \tableheader{SNR} & \tableheader{1} & \tableheader{2} & \tableheader{3} & \tableheader{5} & \tableheader{7} & \tableheader{9} & \tableheader{13}\\
+5 dB & 55 & 54 & 52 & 55 & 56 & 57 & 55\\
+10 dB & 57 & 60 & 61 & 64 & 65 & 64 & 70\\
+20 dB & 83 & 82 & 85 & 84 & 86 & 87 & 83\\
+clean & 89 & 89 & 91 & 92 & 93 & 90 & 83\\
+\end{tabular}
+
+\vspace{0.2cm}
+\begin{block}{Best $L$}
+\footnotesize 9 at 5 dB, 13 at 10 dB, 9 at 20 dB, 7 clean. $L=13$ hurts clean speech (83\%). \alert{$L=3$ chosen as compromise.}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Results: Scalability and Identification}
+\centering
+\begin{columns}[c]
+\column{0.32\textwidth}\centering
+\resizebox{0.92\linewidth}{!}{\kpiuniform{100\% $\rightarrow$ 90\%}{enrolled users identified and accepted (2 $\rightarrow$ 25 users)}{softgreen}}
+\column{0.32\textwidth}\centering
+\resizebox{0.92\linewidth}{!}{\kpiuniform{80\% $\rightarrow$ 42\%}{unknown speakers rejected (up to 25 users)}{accentred}}
+\column{0.32\textwidth}\centering
+\resizebox{0.92\linewidth}{!}{\kpiuniform{94.3\%}{closed-set identification accuracy}{uapblue}}
+\end{columns}
+\vspace{0.5cm}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{block}{Reading}
+\small More users $\Rightarrow$ reference sets overlap and impostor frames find close matches. Rejection of unknown speakers is the weak point.
+\end{block}
+\column{0.48\textwidth}
+\begin{block}{Closed-set confusion}
+\small Most frequent confusion: speakers \emph{Faisal} and \emph{HasibARCH}.
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Results: Discussion Summary}
+\centering
+\tablestyle[1.25]
+\footnotesize
+\begin{tabular}{L{2.4cm}L{4.4cm}L{5.4cm}}
+\hrow \tableheader{Topic} & \tableheader{Expected} & \tableheader{Observed}\\
+Security vs.\ usability & No $\tau$ removes both error types & Curves cross at EER = 9.1\%; slider = policy\\
+Same-phrase attack & Frame model ignores content & EER 16.3\% $\rightarrow$ 9.1\%\\
+Noise & MA helps at low SNR, hurts at large $L$ & Gain at 15 dB; $L=13$ drops clean to 83\%\\
+Scalability & Slow drift with more users & Identification $\approx$90\%; rejection 80\% $\rightarrow$ 42\%\\
+Gender & $F_0$ separates male and female & ACF 120 Hz, HPS 118 Hz $\rightarrow$ Male (correct)\\
+\end{tabular}
+\end{frame}
+
+% ==================== 9. ASSESSMENT ====================
+\begin{frame}{Pros and Cons}
+\begin{columns}[T]
+\column{0.49\textwidth}
+\begin{exampleblock}{Pros}
+\small
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item Text independent: any sentence works
+  \item Resists same-phrase attack (EER 9.1\%)
+  \item Pure DSP, no toolbox, no training
+  \item EER-calibrated threshold, live slider
+  \item Two independent $F_0$ estimators
+  \item GUI, dataset tools, 5 experiments
+\end{itemize}
+\end{exampleblock}
+\column{0.49\textwidth}
+\begin{alertblock}{Cons}
+\small
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item No liveness or anti-spoofing check
+  \item Models stored unencrypted
+  \item Accuracy drops sharply below 10 dB
+  \item Unknown rejection 42\% at 25 users
+  \item Only 3 short enrolment sentences
+  \item Clean enrolment vs.\ noisy test mismatch
+\end{itemize}
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Difficulty Level}
+\centering
+\tablestyle[1.2]
+\footnotesize
+\begin{tabular}{L{3.2cm}L{7.6cm}C{1.5cm}}
+\hrow \tableheader{Difficulty} & \tableheader{What it took} & \tableheader{Level}\\
+Same-phrase impostors & Mean MFCC failed (16.3\%); redesigned to frame matching & High\\
+Conflicting parameters & $L$, $\tau$, frame size, VAD tuned by experiment & High\\
+Stage interdependence & Filter $\rightarrow$ MFCC $\rightarrow$ $\tau$; re-enrol when $L$ changes & High\\
+No toolbox & Window, DCT, Mel, ACF, noise coded from theory & Medium\\
+Pitch errors & ACF picks multiples; HPS cross-check added & Medium\\
+Data collection & 25 speakers $\times$ 8 recordings, same phrase & Medium\\
+Threshold calibration & Leave-one-take-out EER from only 3 takes & Medium\\
+GUI robustness & Error-safe callbacks, screen-adaptive layout & Medium\\
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Novelty and Contributions}
+\begin{columns}[T]
+\column{0.58\textwidth}
+\begin{block}{What is new in this work}
+\small
+\begin{enumerate}\setlength{\itemsep}{3pt}
+  \item Different-sentence enrolment pooled into one frame set
+  \item Same-phrase attack protocol for evaluation
+  \item Auto-calibrated $\tau$ (leave-one-take-out EER) with live slider
+  \item Dual pitch estimation: ACF + HPS on PSD
+  \item Joint study of MA length vs.\ SNR with analytic filter theory
+  \item Toolbox-free single-file system with GUI and evaluation engine
+\end{enumerate}
+\end{block}
+\column{0.4\textwidth}
+\begin{exampleblock}{Key idea}
+\small Compare \alert{frames, not averages}: identity survives, content averages out.
+\end{exampleblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Syllabus Coverage and External Material}
+\begin{columns}[T]
+\column{0.58\textwidth}
+\tablestyle[1.15]
+\footnotesize
+\begin{tabular}{@{}C{0.75cm}L{2.65cm}L{2.8cm}@{}}
+\hrow \tableheader{Exp.} & \tableheader{Syllabus topic} & \tableheader{Use}\\
+1, 2 & Convolution & MA, pre-emphasis\\
+3 & Sampling, Nyquist & 16 kHz, 8 kHz band\\
+4 & Correlation, WGN, SNR & Pitch, noise injection\\
+5, 6 & $z$-transform, pole-zero & Filter stability\\
+7 & Power spectrum, DTFT & PSD, responses\\
+8 & FFT, zero padding & Spectra, ACF\\
+9 & Windows & Hamming, Bartlett\\
+\end{tabular}
+\column{0.4\textwidth}
+\begin{alertblock}{Outside the syllabus}
+\small
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item MFCC (Mel, log, DCT)
+  \item Energy-based VAD
+  \item Nearest-frame speaker model
+  \item FAR, FRR, EER
+  \item HPS pitch, Welch PSD
+\end{itemize}
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Security, Ethics and Future Work}
+\begin{columns}[T]
+\column{0.49\textwidth}
+\begin{block}{Security and ethics}
+\small
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item Add liveness, challenge phrases, multi-factor
+  \item Encrypt or transform templates
+  \item Informed consent, minimal retention
+  \item Validate across age, gender, accent
+\end{itemize}
+\end{block}
+\column{0.49\textwidth}
+\begin{block}{Future work}
+\small
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item CMVN and delta features
+  \item i-vectors, neural embeddings, GMM--UBM
+  \item Anti-spoofing and replay detection
+  \item Multi-condition enrolment, Wiener denoiser
+  \item Learned gender classifier
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Conclusion}
+\centering
+\begin{tikzpicture}[
+  b/.style={draw=uapblue,fill=uapblue!10,rounded corners=3pt,minimum height=0.9cm,text width=1.6cm,align=center,font=\scriptsize},
+  arr/.style={-{Stealth[length=1.8mm]},thick,uapblue}]
+  \node[b] (a) {DC, MA, pre-emph.};
+  \node[b,right=0.3cm of a] (b1) {Frame + VAD};
+  \node[b,right=0.3cm of b1] (c) {Hamming + FFT};
+  \node[b,right=0.3cm of c] (d) {Mel, log, DCT};
+  \node[b,right=0.3cm of d] (e) {Nearest-frame};
+  \node[b,right=0.3cm of e,draw=softgreen,fill=softgreen!15] (f) {EER threshold};
+  \foreach \x/\y in {a/b1,b1/c,c/d,d/e,e/f}{\draw[arr](\x)--(\y);}
+\end{tikzpicture}
+
+\vspace{0.5cm}
+\begin{columns}[c]
+\column{0.30\textwidth}\centering\kpiuniform{9.1\%}{EER, 25 speakers}{uapblue}
+\column{0.30\textwidth}\centering\kpiuniform{90.9\%}{balanced accuracy}{softgreen}
+\column{0.30\textwidth}\centering\kpiuniform{16.3 $\rightarrow$ 9.1\%}{same-phrase EER}{accentred}
+\end{columns}
+\vspace{0.4cm}
+
+\small Text-independent, resistant to the same-phrase attack, GUI-ready and fully documented.
+\end{frame}
+
+\begin{frame}[plain]
+\centering
+\vspace{1.4cm}
+\vspace{0.6cm}
+{\Huge\bfseries\color{uapblue} Thank You}\\[0.4cm]
+{\Large Questions?}\\[0.6cm]
+\vspace{0.5cm}
+{\small Protick N.\ Khandkar \;$\bullet$\; Md.\ Iftekhar Islam Hridoy \;$\bullet$\; Md Nabil Islam\\
+Supervisor: Ibnur Nur Akash, Lecturer, Department of EEE, University of Asia Pacific}
+\end{frame}
+
+
+
+% ==================== APPENDIX: SIX ALGORITHM DIAGRAMS ====================
+\begin{frame}{Diagram 1: Main Entry and Mode Selection}
+\centering
+\includegraphics[width=0.98\textwidth,height=6.4cm,keepaspectratio]{figures/diagram1-main-entry-flow.png}
+\end{frame}
+
+\begin{frame}{Diagram 2: DSP Feature-Extraction Pipeline}
+\begin{columns}[c]
+\column{0.333\textwidth}\centering
+{\scriptsize\bfseries Segment 1}\par\vspace{2pt}
+\includegraphics[width=0.97\linewidth,height=5.3cm,keepaspectratio]{figures/diagram2-dsp-pipeline-part-1.png}
+\column{0.333\textwidth}\centering
+{\scriptsize\bfseries Segment 2}\par\vspace{2pt}
+\includegraphics[width=0.97\linewidth,height=5.3cm,keepaspectratio]{figures/diagram2-dsp-pipeline-part-2.png}
+\column{0.333\textwidth}\centering
+{\scriptsize\bfseries Segment 3}\par\vspace{2pt}
+\includegraphics[width=0.97\linewidth,height=5.3cm,keepaspectratio]{figures/diagram2-dsp-pipeline-part-3.png}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Diagram 3: Speaker Enrolment and Model Creation}
+\begin{columns}[c]
+\column{0.333\textwidth}\centering
+{\scriptsize\bfseries Segment 1}\par\vspace{2pt}
+\includegraphics[width=0.97\linewidth,height=5.3cm,keepaspectratio]{figures/diagram3-enrollment-part-1.png}
+\column{0.333\textwidth}\centering
+{\scriptsize\bfseries Segment 2}\par\vspace{2pt}
+\includegraphics[width=0.97\linewidth,height=5.3cm,keepaspectratio]{figures/diagram3-enrollment-part-2.png}
+\column{0.333\textwidth}\centering
+{\scriptsize\bfseries Segment 3}\par\vspace{2pt}
+\includegraphics[width=0.97\linewidth,height=5.3cm,keepaspectratio]{figures/diagram3-enrollment-part-3.png}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Diagram 4: Verification and Access Decision}
+\begin{columns}[c]
+\column{0.49\textwidth}\centering
+{\scriptsize\bfseries Segment 1}\par\vspace{2pt}
+\includegraphics[width=0.97\linewidth,height=5.3cm,keepaspectratio]{figures/diagram4-verification-part-1-of-2.png}
+\column{0.49\textwidth}\centering
+{\scriptsize\bfseries Segment 2}\par\vspace{2pt}
+\includegraphics[width=0.97\linewidth,height=5.3cm,keepaspectratio]{figures/diagram4-verification-part-2-of-2.png}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Diagram 5: Evaluation Engine and Experiments}
+\centering
+\makebox[\textwidth][c]{\includegraphics[width=\paperwidth,height=6.3cm,keepaspectratio]{figures/diagram5-evaluation-engine.png}}
+\end{frame}
+
+\begin{frame}{Diagram 6: Project Poster — Voice Access at a Glance}
+\centering
+\makebox[\textwidth][c]{\includegraphics[width=\paperwidth,height=6.3cm,keepaspectratio]{figures/diagram6-poster-diagram.png}}
+\end{frame}
+
+\end{document}
