@@ -1,0 +1,1043 @@
+\documentclass[a4paper,11pt]{report}
+
+% ==================== PACKAGES ====================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=3cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx,xcolor,booktabs,array,colortbl,tabularx,multirow,float,enumitem}
+\usepackage{caption,subcaption}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\pgfplotsset{compat=1.18}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr,titlesec}
+\usepackage[nottoc]{tocbibind}
+
+% ==================== COLORS ====================
+\definecolor{uapblue}{RGB}{0,45,98}
+\definecolor{uapgold}{RGB}{200,155,60}
+\definecolor{accentred}{RGB}{200,50,50}
+\definecolor{softgreen}{RGB}{60,140,90}
+\usepackage[colorlinks=true,linkcolor=uapblue,citecolor=uapblue,urlcolor=uapblue]{hyperref}
+
+% ==================== PROJECT INFORMATION (EDIT HERE) ====================
+\newcommand{\projecttitle}{Voice-Based Secure Access System\\using Digital Signal Processing}
+\newcommand{\coursecode}{EEE 312}
+\newcommand{\coursetitle}{Digital Signal Processing Lab}
+\newcommand{\studentA}{Protick Nowsherowa Khandkar}  \newcommand{\idA}{23208043}
+\newcommand{\studentB}{Md. Iftekhar Islam Hridoy}  \newcommand{\idB}{23208122}
+\newcommand{\studentC}{Md Nabil Islam}  \newcommand{\idC}{23208123}
+\newcommand{\teachername}{Ibnur Nur Akash}
+\newcommand{\teacherdesig}{Lecturer, Department of EEE}
+\newcommand{\submissiondate}{03.12.2026}
+\newcommand{\codefile}{VoiceSecureSystem.m}
+
+% ==================== HELPERS ====================
+\newcommand{\fn}[1]{\texttt{#1}}
+\newcommand{\blank}{\cellcolor{gray!12}\hspace{1.0cm}}          % empty table cell to be filled with a result
+\newcommand{\blankline}{\underline{\hspace{1.7cm}}}               % empty slot inside a sentence
+% Result-figure placeholder: shows the PNG if figures/<file>.png exists, otherwise an empty frame.
+\newcommand{\resultfig}[5][0.9]{% [width] {file} {caption} {label} {hint}
+  \begin{figure}[htbp]\centering
+  \IfFileExists{figures/#2.png}{\includegraphics[width=#1\textwidth]{figures/#2.png}}%
+  {\fcolorbox{gray!60}{white}{\parbox[c][5.2cm][c]{\dimexpr#1\textwidth-2\fboxsep-2\fboxrule\relax}{\centering
+   \color{gray}\itshape Insert result figure here\\[3pt]\footnotesize #5\\[3pt]\upshape\texttt{figures/\detokenize{#2}.png}}}}%
+  \caption{#3}\label{#4}\end{figure}}
+\newtcolorbox{keybox}[1]{colback=uapblue!5,colframe=uapblue,fonttitle=\bfseries\small,title={#1},
+  boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+\newtcolorbox{resultbox}[1]{colback=gray!5,colframe=uapgold,fonttitle=\bfseries\small,title={#1},
+  boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+
+\pgfplotsset{rpt/.style={width=\linewidth,height=5.6cm,grid=major,grid style={gray!25},
+  tick label style={font=\scriptsize},label style={font=\small},title style={font=\small\bfseries},
+  legend style={font=\scriptsize,draw=none,fill=none},axis line style={thick}}}
+
+% ==================== LISTINGS ====================
+\lstdefinestyle{matlabstyle}{language=Matlab,basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{uapblue}\bfseries,commentstyle=\color{softgreen}\itshape,
+  stringstyle=\color{accentred},numbers=left,numberstyle=\tiny\color{gray},numbersep=6pt,
+  frame=single,rulecolor=\color{uapblue!40},breaklines=true,breakatwhitespace=true,
+  showstringspaces=false,tabsize=4,xleftmargin=14pt,framexleftmargin=12pt,
+  backgroundcolor=\color{gray!5},aboveskip=8pt,belowskip=6pt}
+\lstdefinestyle{plainstyle}{basicstyle=\ttfamily\footnotesize,frame=single,rulecolor=\color{uapblue!40},
+  backgroundcolor=\color{gray!5},showstringspaces=false,aboveskip=6pt,belowskip=6pt}
+\lstset{style=matlabstyle}
+
+% ==================== LAYOUT ====================
+\setstretch{1.15}\emergencystretch=2em
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\captionsetup{font=small,labelfont={bf,color=uapblue},format=hang}
+\titleformat{\chapter}[display]{\normalfont\huge\bfseries\color{uapblue}}{\chaptertitlename\ \thechapter}{8pt}{\huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+\titleformat{\section}{\normalfont\Large\bfseries\color{uapblue}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{uapblue!85!black}}{\thesubsection}{0.7em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Voice-Based Secure Access System using DSP}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\begin{document}
+
+% ==================== COVER PAGE ====================
+\begin{titlepage}
+\centering
+{\Large\bfseries\color{uapblue} University of Asia Pacific}\\[3pt]
+{\large Department of Electrical and Electronic Engineering}\\[1.0cm]
+{\color{uapgold}\rule{\textwidth}{1.2pt}}\\[0.8cm]
+{\large\scshape Complex Engineering Problem (CEP) Report}\\[0.3cm]
+{\large\textbf{Course Code:} \coursecode\quad\textbf{Course Title:} \coursetitle}\\[1.2cm]
+{\Huge\bfseries\color{uapblue}\projecttitle\par}
+\vspace{0.5cm}
+{\large\itshape Text-independent speaker verification with a MATLAB GUI and statistical evaluation}\\[0.8cm]
+{\color{uapgold}\rule{\textwidth}{1.2pt}}\\[1.6cm]
+\begin{tabular}{@{}p{0.5\textwidth}p{0.42\textwidth}@{}}
+\textbf{\color{uapblue}Submitted by} & \textbf{\color{uapblue}Submitted to}\\[6pt]
+\studentA\ (ID: \idA) & \teachername\\
+\studentB\ (ID: \idB) & \teacherdesig\\
+\studentC\ (ID: \idC) & University of Asia Pacific\\
+\end{tabular}
+\vfill
+{\large Date of submission: \submissiondate}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+% ==================== ABSTRACT ====================
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+This report presents the design, implementation and evaluation of a voice-based secure access system developed in MATLAB for the Digital Signal Processing Lab (EEE 312). The system is \emph{text-independent}: access depends on \emph{who} is speaking, never on \emph{what} is said. A speech signal sampled at 16~kHz is processed through an explicit DSP chain---DC removal, a moving-average denoising filter, pre-emphasis, 20~ms framing with energy-based voice-activity detection, Hamming windowing, a zero-padded FFT power spectrum, a 26-filter Mel filterbank, logarithm and DCT---to obtain 13-dimensional MFCC vectors for every speech frame. A user is enrolled by pooling the frames of three different spoken sentences. During verification each test frame is matched to its closest enrolled frame; the mean Euclidean distance is compared with a threshold calibrated at the equal-error-rate (EER) point, and only then is a secret message revealed. Pitch estimation by normalised autocorrelation, cross-checked by a harmonic-product-spectrum estimate on the power spectral density, provides gender detection.
+
+The report documents the problem analysis against complex-engineering-problem attributes, the mathematics of every stage, the single-file structure of the code (GUI, front-end, speaker model, evaluation engine), the evaluation protocol (FAR, FRR and EER versus threshold, accuracy versus number of users, noise level and filter length, same-phrase attack test, confusion matrices), and a clear separation between topics covered in the course syllabus and material adopted from outside sources.
+
+\vspace{0.3cm}
+\textbf{Keywords:} speaker verification, text-independent, MFCC, Mel filterbank, nearest-frame matching, moving-average filter, FAR, FRR, EER.
+
+% ==================== CONTENTS ====================
+\tableofcontents
+
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{tabular}{@{}p{2.4cm}p{11cm}@{}}
+ACF & Autocorrelation function\\
+CEP   & Complex Engineering Problem\\
+DC / DCT & Direct current (zero frequency) / Discrete Cosine Transform\\
+DFT / FFT & Discrete Fourier Transform / Fast Fourier Transform\\
+DSP   & Digital Signal Processing\\
+EER   & Equal Error Rate\\
+FAR / FRR & False Accept Rate / False Reject Rate\\
+FIR   & Finite Impulse Response\\
+GUI   & Graphical User Interface\\
+HPS   & Harmonic Product Spectrum\\
+MA    & Moving Average\\
+MFCC  & Mel-Frequency Cepstral Coefficients\\
+PSD   & Power Spectral Density\\
+SNR / WGN & Signal-to-Noise Ratio / White Gaussian Noise\\
+VAD   & Voice Activity Detection\\
+\end{tabular}
+
+\clearpage
+\pagenumbering{arabic}
+
+% =====================================================================
+\chapter{Introduction}
+% =====================================================================
+\section{Background and Motivation}
+Keys, PINs and passwords can be lost, shared or stolen. Biometric authentication replaces ``something you know'' with ``something you are''. Speech is an attractive biometric: it needs only a microphone, it is contact-free and it can be captured remotely. A speech waveform carries two kinds of information at once---\emph{what} is said (linguistic content) and \emph{who} says it (the shape of the vocal tract and the glottal source). Digital signal processing provides the tools to separate the second from the first.
+
+\section{Problem Statement}
+Design and implement a DSP-based voice authentication system that (i) grants access, and reveals a secret message, only to an enrolled speaker, whatever sentence that speaker says; (ii) rejects impostors, including an impostor who repeats the authorised user's exact words; (iii) detects the gender of a speaker from pitch and the power spectral density; (iv) remains usable in the presence of noise; and (v) is delivered with a graphical user interface and a quantitative statistical evaluation.
+
+\section{Objectives}
+\begin{enumerate}
+  \item Implement the complete signal path from the microphone samples to the access decision using fundamental DSP operations (convolution, FFT, windowing, correlation).
+  \item Build a text-independent speaker model from three different enrolment sentences.
+  \item Calibrate the decision threshold automatically from the enrolment data using the equal-error-rate criterion.
+  \item Detect gender with a normalised-autocorrelation pitch estimator cross-checked by a PSD-based harmonic-product-spectrum estimator.
+  \item Study the effect of noise and of the moving-average filter length (noise suppression versus loss of speech detail).
+  \item Evaluate FAR, FRR, EER, accuracy versus number of enrolled users, versus SNR and versus filter length, and compare the frame-matching model with a mean-MFCC baseline.
+  \item Provide a MATLAB GUI and document the work reproducibly.
+\end{enumerate}
+
+\section{Scope and Assumptions}
+\begin{itemize}
+  \item Sampling rate $f_s=16$~kHz, 16-bit mono recordings (Nyquist frequency 8~kHz); Mel analysis restricted to 80--4000~Hz.
+  \item Implementation in a single MATLAB file (R2019b or newer, a microphone, \emph{no toolbox}); window, DCT, autocorrelation and noise generation are written explicitly.
+  \item Enrolment uses \emph{different} sentences; evaluation recordings of all speakers use the \emph{same} test phrase (same-phrase attack).
+  \item The gender detector is an independent analysis function; the access decision itself depends on the speaker distance only.
+  \item Educational prototype: no liveness or anti-spoofing check and unencrypted storage of voice data (Chapter~\ref{ch:discussion}).
+\end{itemize}
+
+\section{Organisation of the Report}
+Chapter~\ref{ch:analysis} analyses the problem and its requirements. Chapter~\ref{ch:strategy} explains the solution strategy and the step-by-step signal flow. Chapter~\ref{ch:theory} derives the mathematics of each stage. Chapter~\ref{ch:impl} describes the structure of the code and the GUI. Chapter~\ref{ch:results} presents the experimental protocol and the results. Chapter~\ref{ch:syllabus} separates syllabus content from external material. Chapters~\ref{ch:discussion} and~\ref{ch:conclusion} discuss limitations and conclude.
+
+% =====================================================================
+\chapter{Problem Analysis}\label{ch:analysis}
+% =====================================================================
+\section{Why This Is a Complex Engineering Problem}
+Table~\ref{tab:cep} maps the project onto the attributes used to characterise complex engineering problems (Washington Accord attributes WP1--WP7).
+% EDIT: adjust the wording to the CEP rubric of your department if it differs.
+\begin{table}[htbp]
+\centering\small
+\caption{Complex-engineering-problem attributes addressed by the project.}\label{tab:cep}
+\begin{tabularx}{\textwidth}{@{}L{3.3cm}Y@{}}
+\toprule
+\textbf{Attribute} & \textbf{How it appears in this project}\\
+\midrule
+WP1: Depth of knowledge & Needs sampling theory, convolution and FIR filters, $z$-transform, DFT/FFT and window theory, correlation, psychoacoustics (Mel scale), cepstral analysis, pattern matching and biometric statistics; no single textbook formula solves the problem.\\
+WP2: Conflicting requirements & Low FAR vs.\ low FRR; noise suppression vs.\ loss of speech detail (filter length); accepting the genuine user whatever he says vs.\ rejecting an impostor who says the same words.\\
+WP3: Depth of analysis & The parameters ($L$, $\tau$, frame length, number of filters, VAD gate) cannot be fixed by formula alone; they require modelling, analysis and experiments.\\
+WP4: Familiarity of issues & Speaker variability, microphone level and room noise, and same-phrase impostor attacks are practical issues not met in routine textbook exercises.\\
+WP5/WP6: Codes and stakeholders & Evaluation follows accepted biometric practice (FAR/FRR/EER). Users want convenience while administrators want security---a stakeholder conflict resolved through the threshold $\tau$, which the operator can change live with the GUI slider.\\
+WP7: Interdependence & The stages are tightly coupled: filtering changes the spectrum, which changes the MFCCs, the distances, the optimal threshold and finally the decision.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Requirements and Specifications}
+\begin{table}[htbp]
+\centering\small
+\caption{Functional requirements and how they are verified.}\label{tab:req}
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Verification}\\
+\midrule
+R1 & Authenticate an authorised speaker, whatever sentence is spoken & Enrolment with 3 different sentences; test with a different sentence\\
+R2 & Reject impostors, including same-phrase impostors & Same-phrase dataset: FAR, FRR, EER\\
+R3 & Reveal the secret message only on ``ACCESS GRANTED'' & GUI banner test\\
+R4 & Detect gender from pitch and PSD & Gender button; $F_0$ from autocorrelation and HPS\\
+R5 & Operate under noise & Accuracy versus SNR, with and without the MA filter\\
+R6 & GUI: record, enrol, verify, display & Six buttons, four live plots, result banner\\
+R7 & Statistical evaluation (at least 20 speakers) & \fn{evaluateDataset}: five experiments, four figure windows\\
+R8 & Run in base MATLAB & No toolbox function is called\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Constraints and Design Trade-offs}
+\begin{description}[leftmargin=0pt,style=nextline]
+  \item[Security vs.\ convenience.] A small threshold $\tau$ rejects impostors but also rejects genuine users with natural voice variation; a large $\tau$ does the opposite. No threshold minimises both FAR and FRR.
+  \item[Noise suppression vs.\ speech detail.] A longer moving-average filter removes more white noise but low-passes the speech (first spectral null at $f_s/L$), removing formant information that carries identity.
+  \item[Text independence vs.\ model size.] Keeping individual enrolment frames (instead of one mean vector) makes the model content-independent but requires storing and searching up to 800 frames per user.
+  \item[Frame length.] A 20~ms frame is short enough for quasi-stationary speech yet long enough for a useful spectral estimate; pitch estimation needs a longer 40~ms frame to contain at least two periods of a 70~Hz voice.
+\end{description}
+
+\section{The Same-Phrase Problem}
+A simple speaker model---one mean MFCC vector per speaker---mainly measures \emph{phonetic content}: two different speakers saying the same words produce similar average spectra, while the same speaker saying two different sentences produces different averages. A system built this way is easily fooled by an impostor who repeats the authorised user's phrase, and it may reject the authorised user who says something new. The solution adopted here compares individual frames: a frame of the vowel /a/ can match an enrolled /e/ frame if both come from the same vocal tract, so content is averaged out and identity is retained (Section~\ref{sec:match}).
+
+% =====================================================================
+\chapter{Solution Strategy}\label{ch:strategy}
+% =====================================================================
+\section{Problem-Solving Methodology}
+The problem was attacked by decomposition: each sub-problem was analysed, modelled, coded and tested before the next one was added (Table~\ref{tab:phases}).
+\begin{table}[htbp]
+\centering\small
+\caption{Step-by-step working method.}\label{tab:phases}
+\begin{tabularx}{\textwidth}{@{}c L{2.6cm} Y L{3.4cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Phase} & \textbf{Activities} & \textbf{Result}\\
+\midrule
+1 & Understand & Study the brief; identify what makes voice identity measurable; list requirements. & Requirements (Table~\ref{tab:req})\\
+2 & Design & Choose the pipeline and parameters; compare alternatives (Table~\ref{tab:alt}). & Block diagram\\
+3 & Front-end & Code and check DC removal, filtering, framing, windowing, spectrum, Mel, DCT. & \fn{extractFeatures}\\
+4 & Pitch and gender & Autocorrelation pitch, HPS cross-check, long-term PSD. & \fn{estimatePitch}, \fn{psdPitchHPS}\\
+5 & Speaker model & Enrolment, frame matching, decision, threshold calibration. & \fn{trainModel}, \fn{decideAccess}\\
+6 & GUI & Enrol, verify, gender, play, evaluate, clear. & \fn{uifigure} interface\\
+7 & Data collection & Record at least 20 speakers: 3 enrolment and 5 test files each. & Dataset folder\\
+8 & Evaluate and optimise & Five experiments; choose $L$ and $\tau$. & Figures and tables\\
+9 & Document & Report and presentation. & This report\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{System Architecture}
+Figure~\ref{fig:arch} shows the two operating paths. Enrolment and verification share the same front-end, so templates and test vectors live in the same feature space.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=uapblue,fill=uapblue!10,rounded corners=3pt,minimum height=1.0cm,text width=2.0cm,align=center,font=\scriptsize},
+  ok/.style={blk,draw=softgreen,fill=softgreen!15},
+  db/.style={blk,draw=uapgold,fill=uapgold!20},
+  arr/.style={-{Stealth[length=2mm]},thick,uapblue}]
+  \node[blk] (e1) {3 different sentences (6 s each)};
+  \node[blk,right=0.4cm of e1] (e2) {Front-end: MFCC frames};
+  \node[blk,right=0.4cm of e2] (e3) {Pool frames, keep $\le$800};
+  \node[blk,right=0.4cm of e3] (e4) {Suggest $\tau$ at EER};
+  \node[db,right=0.4cm of e4] (e5) {Voice models (.mat)};
+  \draw[arr] (e1)--(e2); \draw[arr] (e2)--(e3); \draw[arr] (e3)--(e4); \draw[arr] (e4)--(e5);
+  \node[blk,below=2.2cm of e1] (v1) {Any speech (4 s)};
+  \node[blk,right=0.35cm of v1] (v2) {Front-end: MFCC frames};
+  \node[blk,right=0.35cm of v2] (v3) {Nearest enrolled frame per test frame};
+  \node[blk,right=0.35cm of v3] (v4) {Mean distance $d$};
+  \node[blk,right=0.35cm of v4] (v5) {$d<\tau$ ?};
+  \node[ok,right=0.35cm of v5] (v6) {GRANT + secret};
+  \draw[arr] (v1)--(v2); \draw[arr] (v2)--(v3); \draw[arr] (v3)--(v4); \draw[arr] (v4)--(v5); \draw[arr] (v5)--(v6);
+  \draw[arr,dashed,uapgold] (e5.south) -- ++(0,-0.7) -| (v3.north);
+  \node[font=\scriptsize\bfseries,uapblue,anchor=west] at ([yshift=0.75cm]e1.north west) {Enrolment path};
+  \node[font=\scriptsize\bfseries,uapblue,anchor=west] at ([yshift=0.75cm]v1.north west) {Verification path};
+\end{tikzpicture}
+\caption{Block diagram of the enrolment and verification paths.}\label{fig:arch}
+\end{figure}
+
+\section{Design Decisions and Alternatives}
+\begin{table}[htbp]
+\centering\small
+\caption{Alternatives considered and the reason for each choice.}\label{tab:alt}
+\begin{tabularx}{\textwidth}{@{}L{2.4cm}L{3.5cm}L{2.5cm}Y@{}}
+\toprule
+\textbf{Design item} & \textbf{Alternatives} & \textbf{Chosen} & \textbf{Reason}\\
+\midrule
+Feature & Raw waveform, FFT spectrum, MFCC & MFCC (c1--c13) & Compact, perceptually motivated, decorrelated; $c_0$ (energy) discarded.\\
+Speaker model & One mean vector, stored frames & Stored frames ($\le$800) & Text independent; mean vector kept only as a baseline (\texttt{cfg.method}).\\
+Matcher & Mean vector, nearest frame, DTW, GMM & Nearest frame & No training, content independent, a single matrix product per speaker.\\
+Window & Rectangular, Hamming & Hamming & Lower sidelobes, less leakage.\\
+Denoising & Moving average, Wiener, spectral subtraction & Moving average ($L=3$) & FIR convolution from the syllabus; trade-off analysable in closed form.\\
+Pitch & Autocorrelation, PSD peak, HPS & Autocorrelation + HPS & ACF primary; HPS on the PSD as cross-check and fallback.\\
+Threshold & Fixed value, EER-calibrated & EER-calibrated & Set from enrolment takes (leave-one-take-out) and adjustable by the slider.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Step-by-Step Signal Flow}
+Table~\ref{tab:flow} follows a 4~s verification recording ($64\,000$ samples at 16~kHz) through the pipeline. With $N=320$ and hop $=160$ there are $1+\lfloor(64000-320)/160\rfloor=399$ frames; $n_v\le399$ frames survive the VAD.
+\begin{table}[htbp]
+\centering\small
+\caption{Pipeline steps and data dimensions for a 4 s recording.}\label{tab:flow}
+\begin{tabularx}{\textwidth}{@{}c L{3.7cm} Y c@{}}
+\toprule
+\textbf{Step} & \textbf{Operation} & \textbf{Purpose} & \textbf{Output size}\\
+\midrule
+1 & DC removal & Remove microphone bias & $64000\times1$\\
+2 & Moving average ($L=3$) & Reduce additive noise & $64000\times1$\\
+3 & Pre-emphasis & Flatten the $-6$ dB/octave speech tilt & $64000\times1$\\
+4 & Framing (20 ms, hop 10 ms) & Quasi-stationary analysis & $320\times399$\\
+5 & Energy + VAD & Discard silence (25 dB gate) & $320\times n_v$\\
+6 & Hamming window + FFT (512) & Power spectrum, one-sided & $257\times n_v$\\
+7 & Mel filterbank (26) & Perceptual frequency warping & $26\times n_v$\\
+8 & Log (30 dB floor) + DCT & Spectral envelope, $c_1..c_{13}$ & $13\times n_v$\\
+9 & Pitch, PSD (optional) & Gender, display & scalar, spectrum\\
+10 & Nearest-frame matching & Mean distance to each model & $1\times U$\\
+11 & Threshold decision & Grant / deny, reveal secret & scalar\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\chapter{Theory and Mathematical Model}\label{ch:theory}
+% =====================================================================
+Notation: $f_s=16$~kHz is the sampling rate, $x[n]$ the recorded signal, $N=320$ the frame length (20~ms), $H=160$ the hop (10~ms) and $N_{\mathrm{FFT}}=512$.
+
+\section{Step 1 --- Acquisition and Sampling}
+The signal is recorded with \texttt{audiorecorder} at $f_s=16$~kHz, 16 bit, mono. By the sampling theorem, frequencies up to $f_s/2=8$~kHz are represented without aliasing, which covers the speech band. Recordings with a different rate are converted by linear interpolation. A recording whose peak is below $10^{-3}$ is rejected as silence.
+
+\section{Step 2 --- DC Offset Removal}
+A constant offset appears as a spurious component at 0~Hz and leaks into the lowest spectral bins:
+\begin{equation}
+x_1[n]=x[n]-\frac{1}{N_s}\sum_{m=0}^{N_s-1}x[m].
+\end{equation}
+
+\section{Step 3 --- Moving-Average (MA) Denoising Filter}\label{sec:ma}
+The signal is convolved with a rectangular pulse of length $L$ (default $L=3$), the linear convolution being trimmed to the input length (causal filtering):
+\begin{equation}
+h[n]=\frac1L,\ 0\le n\le L-1,\qquad H(z)=\frac1L\sum_{n=0}^{L-1}z^{-n}=\frac1L\,\frac{1-z^{-L}}{1-z^{-1}},
+\end{equation}
+\begin{equation}
+|H(e^{j\omega})|=\left|\frac{\sin(\omega L/2)}{L\sin(\omega/2)}\right|.
+\end{equation}
+$H(z)$ has $L-1$ zeros equally spaced on the unit circle at $z=e^{j2\pi k/L}$ ($k=1,\dots,L-1$) and $L-1$ poles at $z=0$; being an FIR filter it is always stable (Figure~\ref{fig:pz}). The first spectral null is at $f_s/L$. For white noise of variance $\sigma^2$ the output variance is $\sigma^2/L$, an SNR gain of $10\log_{10}L$~dB for components the filter passes unchanged. The price is a low-pass effect: the $-3$~dB frequency is approximately $0.44\,f_s/L$, so a long filter removes the higher formants that carry speaker identity. Table~\ref{tab:ma} (computed analytically for $f_s=16$~kHz) quantifies this trade-off.
+\begin{table}[htbp]
+\centering\small
+\caption{Moving-average filter at $f_s=16$ kHz: noise gain versus loss of speech detail.}\label{tab:ma}
+\begin{tabular}{@{}rccccc@{}}
+\toprule
+$L$ & $-3$ dB freq. (Hz) & SNR gain (dB) & First null (Hz) & $|H|$ at 1 kHz (dB) & $|H|$ at 3 kHz (dB)\\
+\midrule
+2  & 4000 & 3.0  & 8000 & $-0.2$  & $-1.6$\\
+3  & 2484 & 4.8  & 5333 & $-0.5$  & $-4.6$\\
+5  & 1443 & 7.0  & 3200 & $-1.4$  & $-23.1$\\
+7  & 1021 & 8.5  & 2286 & $-2.9$  & $-13.4$\\
+9  & 792  & 9.5  & 1778 & $-5.1$  & $-15.6$\\
+13 & 547  & 11.1 & 1231 & $-13.2$ & $-17.3$\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.58\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[rpt,width=0.92\linewidth,height=5.2cm,xlabel={Frequency (Hz)},ylabel={$|H(f)|$ (dB)},xmin=0,xmax=8000,ymin=-40,ymax=3,legend pos=south west]
+\addplot[domain=1:8000,samples=500,very thick,uapblue]{20*log10(max(abs(sin(3*180*x/16000)/(3*sin(180*x/16000))),0.005))}; \addlegendentry{$L=3$}
+\addplot[domain=1:8000,samples=500,very thick,accentred]{20*log10(max(abs(sin(9*180*x/16000)/(9*sin(180*x/16000))),0.005))}; \addlegendentry{$L=9$}
+\end{axis}
+\end{tikzpicture}
+\caption{Magnitude response.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.38\textwidth}\centering
+\begin{tikzpicture}[scale=1.25]
+\draw[gray!60] (-1.3,0)--(1.3,0); \draw[gray!60] (0,-1.3)--(0,1.3);
+\draw[dotted,thick] (0,0) circle (1);
+\foreach \a in {120,240}{\draw[uapblue,thick] ({cos(\a)},{sin(\a)}) circle (2.5pt);}
+\draw[accentred,very thick] (-0.07,-0.07)--(0.07,0.07) (-0.07,0.07)--(0.07,-0.07);
+\node[font=\scriptsize,accentred,above right] at (0,0) {$\times2$};
+\node[font=\scriptsize] at (0,-1.55) {Re};
+\end{tikzpicture}
+\caption{Pole-zero plot, $L=3$: zeros $\circ$ at $e^{\pm j2\pi/3}$, double pole $\times$ at 0.}
+\end{subfigure}
+\caption{Moving-average filter analysis (Exp.~2, 5, 6, 7, 8).}\label{fig:pz}
+\end{figure}
+
+\section{Step 4 --- Pre-emphasis}
+Speech spectra fall at roughly 6~dB per octave. A two-tap FIR high-pass filter compensates this tilt:
+\begin{equation}
+\begin{aligned}x_3[n]&=x_2[n]-0.97\,x_2[n-1],\\ H_{\mathrm{pre}}(z)&=1-0.97z^{-1},\qquad |H_{\mathrm{pre}}(e^{j\omega})|=\sqrt{1.9409-1.94\cos\omega}.\end{aligned}
+\end{equation}
+The zero at $z=0.97$ lies just inside the unit circle; the gain rises from $0.03$ at 0~Hz to $1.97$ at 8~kHz (Figure~\ref{fig:preemph}).
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[rpt,width=0.75\linewidth,height=4.6cm,xlabel={Frequency (Hz)},ylabel={$|H_{\mathrm{pre}}(f)|$},xmin=0,xmax=8000,ymin=0,ymax=2.2]
+\addplot[domain=0:8000,samples=200,very thick,uapblue]{sqrt(1.9409-1.94*cos(360*x/16000))};
+\end{axis}
+\end{tikzpicture}
+\caption{Magnitude response of the pre-emphasis filter at $f_s=16$ kHz.}\label{fig:preemph}
+\end{figure}
+
+\section{Step 5 --- Framing, Energy and Voice-Activity Detection}
+Speech is non-stationary but approximately stationary over 10--30~ms. The signal is cut into frames of $N=320$ samples with hop $H=160$ (50\,\% overlap):
+\begin{equation}
+\mathbf{x}_m=\bigl[x[mH],\dots,x[mH+N-1]\bigr]^{T},\qquad m=0,\dots,n_f-1,\quad n_f=1+\left\lfloor\frac{N_s-N}{H}\right\rfloor.
+\end{equation}
+The frame energy $E_m=\sum_n x_m^2[n]$ is computed from the filtered, non-pre-emphasised signal, and a frame is kept only if
+\begin{equation}
+E_m>E_{\max}\cdot10^{-25/10},
+\end{equation}
+i.e.\ if it lies within 25~dB of the loudest frame. Silent frames are discarded, so that the model describes the voice and not the pauses. At least 1~s of speech ($\ge100$ frames) is required.
+
+\section{Step 6 --- Hamming Window and Power Spectrum}
+Each retained pre-emphasised frame is multiplied by a Hamming window, zero-padded to $N_{\mathrm{FFT}}=512$ and transformed:
+\begin{equation}
+\begin{aligned}w[n]&=0.54-0.46\cos\!\left(\frac{2\pi n}{N-1}\right),\\
+P_m[k]&=\left|\sum_{n=0}^{N-1}w[n]\,x_m[n]\,e^{-j2\pi kn/N_{\mathrm{FFT}}}\right|^{2},\quad k=0,\dots,256.\end{aligned}
+\end{equation}
+A rectangular frame has a first sidelobe at about $-13$~dB; the Hamming taper lowers it to about $-43$~dB (roughly 30~dB less leakage) at the price of a main lobe of width $8\pi/N$ instead of $4\pi/N$~\cite{harris1978}. Zero padding does not add information: it only places the spectrum on a finer grid, $\Delta f=f_s/N_{\mathrm{FFT}}=31.25$~Hz. Zero padding to at least $2N$ is also what turns circular correlation into linear correlation in Step~10.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[rpt,width=0.75\linewidth,height=4.4cm,xlabel={Sample index $n$},ylabel={$w[n]$},xmin=0,xmax=319,ymin=0,ymax=1.15,legend pos=south east]
+\addplot[domain=0:319,samples=2,very thick,accentred,dashed]{1}; \addlegendentry{Rectangular}
+\addplot[domain=0:319,samples=200,very thick,uapblue]{0.54-0.46*cos(360*x/319)}; \addlegendentry{Hamming}
+\end{axis}
+\end{tikzpicture}
+\caption{Rectangular and Hamming windows for $N=320$.}\label{fig:window}
+\end{figure}
+
+\section{Step 7 --- Mel Filterbank}
+Pitch perception is approximately linear below 1~kHz and logarithmic above~\cite{stevens1937}:
+\begin{equation}
+m(f)=2595\log_{10}\!\Bigl(1+\frac{f}{700}\Bigr),\qquad m^{-1}(\mu)=700\bigl(10^{\mu/2595}-1\bigr).
+\end{equation}
+Between $f_{\mathrm{low}}=80$~Hz ($122$~mel) and $f_{\mathrm{high}}=4000$~Hz ($2146$~mel), $28$ edge points equally spaced by $75$~mel define $M=26$ triangular filters $H_j[k]$, each with the shape of a Bartlett window. The widths grow from 111~Hz (first filter) to 585~Hz (last filter), Figure~\ref{fig:mel}. The Mel energies are $S_m[j]=\sum_kH_j[k]P_m[k]$, $j=1,\dots,26$.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[rpt,width=0.95\linewidth,height=4.6cm,xlabel={Frequency (Hz)},ylabel={Filter gain},xmin=0,xmax=4200,ymin=0,ymax=1.1]
+\foreach \a/\b/\c in {80/134/191,134/191/252,191/252/318,252/318/388,318/388/463,388/463/543,463/543/628,543/628/719,628/719/817,719/817/921,817/921/1033,921/1033/1152,1033/1152/1279,1152/1279/1416,1279/1416/1561,1416/1561/1717,1561/1717/1883,1717/1883/2060,1883/2060/2250,2060/2250/2453,2250/2453/2670,2453/2670/2902,2670/2902/3150,2902/3150/3415,3150/3415/3698,3415/3698/4000}
+  {\addplot[fill=uapblue!25,fill opacity=0.6,draw=uapblue,forget plot] coordinates {(\a,0) (\b,1) (\c,0)} \closedcycle;}
+\end{axis}
+\end{tikzpicture}
+\caption{The 26-filter Mel filterbank (80--4000 Hz).}\label{fig:mel}
+\end{figure}
+
+\section{Step 8 --- Logarithm and DCT: the MFCC}
+To make the representation robust to very weak bins, each frame's Mel energies are floored at 30~dB below that frame's maximum, $S_m[j]\leftarrow\max\bigl(S_m[j],\,10^{-3}\max_jS_m[j]\bigr)$. The logarithm compresses the dynamic range and turns multiplicative effects (vocal-tract filter $\times$ source, channel gain) into additive ones. The orthonormal DCT-II then approximately decorrelates the log-energies:
+\begin{equation}
+\begin{aligned}c_m[k]&=\sum_{n=0}^{M-1}D[k,n]\,\ln S_m[n],\\
+D[k,n]&=\sqrt{\tfrac{2}{M}}\cos\!\left(\frac{\pi k(2n+1)}{2M}\right),\quad D[0,n]\leftarrow\tfrac{1}{\sqrt2}D[0,n].\end{aligned}
+\end{equation}
+Coefficients $k=1,\dots,13$ are kept; $c_0$ (overall energy, dependent on microphone level) is discarded~\cite{davis1980}. Each speech frame therefore becomes one point $\mathbf{c}_m\in\mathbb{R}^{13}$ describing the shape of the vocal tract.
+
+\section{Step 9 --- Pitch, PSD and Gender}\label{sec:pitch}
+\subsection{Autocorrelation pitch (primary)}
+Voiced speech is periodic, so its normalised autocorrelation $r[\ell]=\sum_nx[n]x[n+\ell]\big/\sum_nx^2[n]$ peaks at the pitch period $T_0$. Frames of 40~ms ($640$ samples, hop 10~ms, same VAD gate, mean removed) are used so that at least two periods of a 70~Hz voice are included. The autocorrelation is computed through the FFT (Wiener--Khinchin),
+\begin{equation}
+\mathbf{r}=\mathrm{IFFT}\Bigl\{\bigl|\mathrm{FFT}_{2N_p}\{\mathbf{x}\}\bigr|^{2}\Bigr\},
+\end{equation}
+where zero padding to $2N_p$ makes the circular correlation equal to the linear one~\cite{oppenheim2010}. The strongest peak in the lag range $53\le\ell\le229$ ($F_0\in[70,300]$~Hz) is taken; the frame is \emph{voiced} if the peak exceeds $0.30$ and is not at the edge of the range. The utterance pitch is the median of $f_s/\ell$ over voiced frames~\cite{rabiner1977}.
+\subsection{PSD and harmonic product spectrum (secondary)}
+The speech-only, non-overlapping frames are concatenated, Hamming-windowed and transformed; the power spectrum $P(f)$ is smoothed by a 5-point moving average. A plain PSD peak often lands on the second harmonic of a male voice. The harmonic product spectrum
+\begin{equation}
+\mathrm{HPS}(f)=P(f)\,P(2f)\,P(3f)
+\end{equation}
+aligns all harmonics at $F_0$, and its maximum in $[70,300]$~Hz gives the PSD-based estimate $F_{0,\mathrm{psd}}$. It is displayed beside the autocorrelation value and used as a fallback when no frame is voiced. A Welch-type long-term PSD (averaged Hamming-windowed periodograms, 1024-point FFT, in dB/Hz) is plotted in the GUI.
+\subsection{Gender rule}
+\begin{equation}
+\text{gender}=\begin{cases}\text{Male},&F_0<165~\text{Hz}\\ \text{Female},&F_0\ge165~\text{Hz}\end{cases}
+\end{equation}
+motivated by the typical adult ranges (male about 85--180~Hz, female about 165--255~Hz)~\cite{titze1994}. The gender is stored with each enrolled model and shown in the GUI; it is an analysis result and is \emph{not} part of the access rule.
+
+\section{Step 10 --- Speaker Model and Frame Matching}\label{sec:match}
+\textbf{Enrolment.} The MFCC frames of the three enrolment sentences are pooled; to keep the model size equal for every user, they are uniformly decimated to at most $N_{\mathrm{ref}}=800$ frames, giving the reference set $\mathcal{C}_u$ of user $u$.
+
+\textbf{Distance.} For a test utterance with frames $\mathcal{X}=\{\mathbf{c}_1,\dots,\mathbf{c}_T\}$, every frame finds its closest enrolled frame and the distances are averaged (asymmetric nearest-neighbour distance):
+\begin{equation}
+d(\mathcal{X},\mathcal{C}_u)=\frac1T\sum_{t=1}^{T}\min_{\mathbf{c}'\in\mathcal{C}_u}\bigl\|\mathbf{c}_t-\mathbf{c}'\bigr\|_2 .
+\end{equation}
+All pairwise distances are obtained from one matrix product, $\|\mathbf{x}-\mathbf{c}\|^2=\|\mathbf{x}\|^2+\|\mathbf{c}\|^2-2\,\mathbf{x}^{T}\mathbf{c}$. Because a frame of one vowel may match a frame of another vowel from the same speaker, the content of the sentence is averaged out and identity remains. A \emph{baseline} model (\texttt{cfg.method = 'mean'}) uses a single mean MFCC vector per user, $d=\|\bar{\mathbf{c}}_{test}-\bar{\mathbf{c}}_u\|_2$.
+
+\section{Step 11 --- Decision and Threshold Calibration}
+\subsection{Decision rule}
+\begin{equation}
+\text{accept}\iff d<\tau,\qquad\text{reject}\iff d\ge\tau .
+\end{equation}
+In \emph{verification} the distance to the claimed user is tested; in \emph{identification} (open set) the closest user is found and its distance is tested. Only on acceptance is the secret message revealed.
+
+\subsection{FAR, FRR and EER}
+\begin{equation}
+\begin{aligned}\mathrm{FAR}(\tau)&=\Pr\{d_{imp}<\tau\},\qquad \mathrm{FRR}(\tau)=\Pr\{d_{gen}\ge\tau\},\\ \mathrm{Acc}_{bal}&=100\Bigl[1-\tfrac12(\mathrm{FAR}+\mathrm{FRR})\Bigr]\%.\end{aligned}
+\end{equation}
+Raising $\tau$ accepts more attempts: FAR increases and FRR decreases (Figure~\ref{fig:far-frr-concept}). The EER threshold satisfies $\mathrm{FAR}(\tau_{\mathrm{EER}})=\mathrm{FRR}(\tau_{\mathrm{EER}})$; at this point $\mathrm{Acc}_{bal}=100-\mathrm{EER}$. FAR and FRR are evaluated on 400 thresholds between 0 and $1.2$ times the largest distance, and the middle of the flat optimum is taken when several thresholds tie.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[rpt,width=0.85\linewidth,height=5cm,xlabel={Mean distance $d$},ylabel={Relative frequency},xmin=0,xmax=16,ymin=0,ymax=1.35,ytick=\empty,legend style={at={(0.5,1.02)},anchor=south,legend columns=2}]
+\addplot[domain=0:16,samples=120,very thick,softgreen]{exp(-0.5*((x-4)/1.6)^2)}; \addlegendentry{Genuine}
+\addplot[domain=0:16,samples=120,very thick,accentred]{exp(-0.5*((x-11)/2.6)^2)}; \addlegendentry{Impostor}
+\addplot[domain=7:16,samples=60,draw=none,fill=softgreen!30,forget plot]{exp(-0.5*((x-4)/1.6)^2)}\closedcycle;
+\addplot[domain=0:7,samples=60,draw=none,fill=accentred!30,forget plot]{exp(-0.5*((x-11)/2.6)^2)}\closedcycle;
+\draw[very thick,uapgold,dashed](axis cs:7,0)--(axis cs:7,1.2);
+\node[font=\scriptsize,uapgold,above] at (axis cs:7,1.2){$\tau$};
+\node[font=\scriptsize,softgreen!60!black] at (axis cs:8.6,0.2){FRR};
+\node[font=\scriptsize,accentred] at (axis cs:5.4,0.2){FAR};
+\end{axis}
+\end{tikzpicture}
+\caption{Schematic genuine and impostor distance distributions. Accept when $d<\tau$: the red area is FAR, the green area is FRR.}\label{fig:far-frr-concept}
+\end{figure}
+
+\subsection{Automatic threshold calibration}
+After each enrolment with at least two users, $\tau$ is set from the enrolment takes themselves:
+\begin{itemize}
+  \item \textbf{Genuine trials:} take $t$ of user $u$ against a model built from the \emph{other} takes of the same user (leave-one-take-out).
+  \item \textbf{Impostor trials:} take $t$ of another user $v$ against the \emph{full} model of $u$. Because take $t$ is the same prompt sentence for every user, the impostor says exactly the authorised words---the hardest (same-phrase) case.
+\end{itemize}
+The EER threshold of these two score sets becomes the slider value; the operator may still move the slider to trade FAR against FRR.
+
+\subsection{Noise injection and evaluation metrics}
+For a prescribed SNR, white Gaussian noise $w=\sqrt{P_n}\,\mathrm{randn}$ with $P_n=P_s/10^{\mathrm{SNR}/10}$ is added, where $P_s$ is the mean power of the DC-free recording. Besides FAR, FRR and EER, the evaluation reports the confusion matrix of the verification decision, the closed-set identification accuracy (nearest model), and the open-set rates: an enrolled speaker counts as correct only if identified \emph{and} accepted, an unknown speaker only if rejected.
+
+% =====================================================================
+\chapter{Software Implementation and Code Structure}\label{ch:impl}
+% =====================================================================
+\section{Environment}
+The whole system is one MATLAB file, \fn{\codefile} (R2019b or newer, \texttt{uifigure}-based GUI, microphone). No toolbox function is used: the Hamming window, DCT matrix, autocorrelation, Mel filterbank and noise generation are written explicitly, so every step is traceable to the theory of Chapter~\ref{ch:theory}. The function is started in three ways:
+\begin{lstlisting}[style=plainstyle]
+VoiceSecureSystem                               % start the GUI
+VoiceSecureSystem('collect', 'alice')           % record one person for the dataset
+R = VoiceSecureSystem('evaluate', 'dataset')    % statistical evaluation (>= 20 speakers)
+\end{lstlisting}
+
+\section{File Layout}
+The file is organised in thirteen numbered parts (Table~\ref{tab:parts}); GUI callbacks are nested functions that share the GUI handles, everything else is a local function.
+\begin{table}[htbp]
+\centering\small
+\caption{Parts of \fn{VoiceSecureSystem.m}.}\label{tab:parts}
+\begin{tabularx}{\textwidth}{@{}c L{3.4cm} Y@{}}
+\toprule
+\textbf{Part} & \textbf{Name} & \textbf{Content}\\
+\midrule
+1 & Entry point & Configuration; command-line modes \texttt{collect} / \texttt{evaluate}\\
+2 & GUI layout & \texttt{uifigure}, inputs, six buttons, result banner, four plots, status bar\\
+3 & GUI callbacks & \fn{enrollAction}, \fn{verifyAction}, \fn{genderAction}, \fn{playAction}, \fn{evalAction}, \fn{clearAction}, \fn{safeRun}\\
+4 & GUI helpers & \fn{readUserName}, \fn{captureVoice}, \fn{plotAnalysis}, \fn{showResult}, \fn{setStatus}, \fn{setBusy}\\
+5 & Configuration & \fn{defaultConfig}: every tunable parameter\\
+6 & DSP front-end & \fn{extractFeatures}, \fn{causalConv}, \fn{frameSignal}, \fn{hammingWin}, \fn{melFilterbank}, \fn{dctMatrix}\\
+7 & Pitch and gender & \fn{estimatePitch}, \fn{psdPitchHPS}, \fn{longTermPSD}, \fn{genderFromF0}\\
+8 & Speaker model & \fn{trainModel}, \fn{buildRef}, \fn{frameDistance}, \fn{sqDist}, \fn{scoreModels}, \fn{decideAccess}, \fn{suggestThreshold}\\
+9 & Model storage & \fn{loadModels}, \fn{saveModels}, \fn{findUser}\\
+10 & Data collection & \fn{collectData}, \fn{recordTake}\\
+11 & Evaluation engine & \fn{evaluateDataset}, \fn{loadDataset}, \fn{scoreMatrix}, \fn{trainModels}, \fn{addNoise}, \fn{trialScores}, \fn{errorCurves}, \fn{openSetID}\\
+12 & Evaluation plots & \fn{plotCore}, \fn{plotRobustness}, \fn{plotIdentification}, \fn{plotFilterAnalysis}\\
+13 & Generic helpers & \fn{getopt}, \fn{makeButton}, \fn{makeAxes}, \fn{resetAxes}, \fn{decorate}, \fn{closeIfValid}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Call Hierarchy}
+\begin{lstlisting}[style=plainstyle,caption={Call hierarchy of the main functions.}]
+VoiceSecureSystem
+ |-- GUI mode : enrollAction  --> captureVoice --> extractFeatures --> trainModel
+ |                            `-> suggestThreshold, saveModels
+ |              verifyAction  --> captureVoice --> extractFeatures --> decideAccess --> scoreModels
+ |              genderAction  --> captureVoice --> extractFeatures (pitch, psd)
+ |              evalAction    --> evaluateDataset
+ |-- 'collect'  : collectData --> recordTake
+ `-- 'evaluate' : evaluateDataset --> loadDataset, scoreMatrix --> trainModels, addNoise,
+                                       extractFeatures, scoreModels
+                                  --> trialScores, errorCurves, openSetID
+                                  --> plotCore, plotRobustness, plotIdentification, plotFilterAnalysis
+extractFeatures --> causalConv, frameSignal, hammingWin, melFilterbank, dctMatrix,
+                    estimatePitch, longTermPSD, psdPitchHPS
+\end{lstlisting}
+
+\section{Step-to-Code Map}
+\begin{table}[htbp]
+\centering\small
+\caption{Where each processing step lives in \fn{extractFeatures} and the model functions.}\label{tab:map}
+\begin{tabular}{@{}c p{4.2cm} p{6.2cm}@{}}
+\toprule
+\textbf{Step} & \textbf{Operation} & \textbf{Key statement}\\
+\midrule
+2 & DC removal & \texttt{y = y - mean(y)}\\
+3 & Moving average & \texttt{y = causalConv(y, ones(L,1)/L)}\\
+4 & Pre-emphasis & \texttt{yp = causalConv(y, [1; -cfg.preEmph])}\\
+5 & Framing, energy, VAD & \texttt{frameSignal}; \texttt{E = sum(frE.\^{}2, 1)}; \texttt{keep = E > max(E)*10\^{}(-vadDb/10)}\\
+6 & Window + FFT & \texttt{frP .* hammingWin(flen)}; \texttt{abs(fft(frP, nfft, 1)).\^{}2}\\
+7 & Mel filterbank & \texttt{M = melFilterbank(cfg) * P}\\
+8 & Log floor + DCT & \texttt{M = max(M, max(M,[],1)*10\^{}(-floorDb/10))}; \texttt{C = dctMatrix(26,14) * log(M+1e-10)}; \texttt{mfcc = C(2:end,:)'}\\
+9 & Pitch / PSD / gender & \texttt{estimatePitch}, \texttt{psdPitchHPS}, \texttt{longTermPSD}, \texttt{genderFromF0}\\
+10 & Frame matching & \texttt{d = mean(sqrt(min(sqDist(X, ref), [], 2)))}\\
+11 & Decision & \texttt{out.accept = out.dist < cfg.tau}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Configuration Parameters}
+\begin{table}[htbp]
+\centering\small
+\caption{Parameters defined in \fn{defaultConfig}.}\label{tab:params}
+\begin{tabularx}{\textwidth}{@{}L{3.4cm} L{3.2cm} Y@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} & \textbf{Meaning}\\
+\midrule
+\texttt{fs} & 16000 Hz & Sampling rate (Exp.~3)\\
+\texttt{enrollSec}, \texttt{enrollTakes} & 6 s, 3 & Length and number of enrolment sentences\\
+\texttt{testSec} & 4 s & Verification recording\\
+\texttt{maLen} & 3 & Moving-average length $L$ (1 = off)\\
+\texttt{preEmph} & 0.97 & Pre-emphasis coefficient\\
+\texttt{frameMs}, \texttt{hopMs} & 20, 10 ms & Frame length and hop\\
+\texttt{nfft} & 512 & FFT length (zero padding)\\
+\texttt{numFilters}, \texttt{numCeps} & 26, 13 & Mel filters; MFCC $c_1..c_{13}$\\
+\texttt{fLow}, \texttt{fHigh} & 80, 4000 Hz & Mel band edges\\
+\texttt{floorDb}, \texttt{vadDb} & 30, 25 dB & Log-spectral floor; VAD gate\\
+\texttt{minSpeechSec} & 1 s & Minimum detected speech\\
+\texttt{f0Range} & 70--300 Hz & Pitch search range\\
+\texttt{voicingThr} & 0.30 & Autocorrelation peak for ``voiced''\\
+\texttt{genderSplitHz} & 165 Hz & Male/female boundary\\
+\texttt{method} & \texttt{'frames'} & Model type (\texttt{'mean'} = baseline)\\
+\texttt{maxRefFrames} & 800 & Stored frames per user\\
+\texttt{tau}, \texttt{thrLimits} & 2.0; [0.5, 15] & Initial threshold; slider range\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Enrolment Procedure}
+\begin{enumerate}
+  \item The operator types a user name (1--32 characters: letters, digits, \texttt{\_} or \texttt{-}); an existing user may be overwritten after confirmation.
+  \item For each of the three takes a \emph{different} prompt sentence is shown and 6~s are recorded; features are extracted and the signals plotted. A take with no signal or too little speech aborts the enrolment.
+  \item \fn{trainModel} pools the frames, decimates them to $\le800$ and stores the mean MFCC vector; the median $F_0$ and the gender are added.
+  \item The model is saved to \fn{voice\_models.mat}, the raw takes to \fn{enroll\_k.wav} files in the folder \fn{dataset/<name>} (the layout of the evaluation dataset).
+  \item With at least two users, \fn{suggestThreshold} sets the slider to the EER threshold of the enrolment takes.
+\end{enumerate}
+
+\section{Verification Procedure}
+\begin{enumerate}
+  \item The user name is optional: \emph{with} a name the claimed user is verified, \emph{without} a name the closest enrolled user is identified (open set).
+  \item The system checks that the models were enrolled with the current filter length, records 4~s of \emph{any} speech and extracts features.
+  \item \fn{decideAccess} computes the distance to every model and applies $d<\tau$ with the live slider value---this is the only place where access is granted.
+  \item The four plots are updated and the banner shows ``ACCESS GRANTED'' with the secret message (green) or ``ACCESS DENIED'' with the closest user (red).
+\end{enumerate}
+
+\section{Graphical User Interface}
+Figure~\ref{fig:gui} shows the layout; the window size is computed from the screen size so that nothing is clipped. \fn{safeRun} wraps every callback: it disables the buttons while it runs, re-enables them through \texttt{onCleanup} even after an error, and reports errors in a dialog. Table~\ref{tab:gui} lists the controls.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+\draw[rounded corners,fill=gray!5] (0,0) rectangle (10,7.2);
+\node[draw,fill=uapblue!10,minimum width=9.6cm,minimum height=0.5cm] at (5,6.8) {Title: Voice-Based Secure Access System};
+\node[draw,fill=white,minimum width=9.6cm,minimum height=0.5cm] at (5,6.1) {User name \quad $[\ \ \ \ \ \ \ ]$ \qquad Max distance \quad $\longleftarrow\!\!\!\bullet\!\!\!\longrightarrow$ \quad $\tau$};
+\foreach \i/\t/\c in {0/Enroll/softgreen!25,1/Verify/uapblue!20,2/Gender/uapgold!30,3/Evaluation/accentred!20,4/Play/uapblue!10,5/Clear/gray!25}
+  \node[draw,fill=\c,minimum width=1.5cm,minimum height=0.55cm] at (0.95+1.6*\i,5.4) {\t};
+\node[draw,fill=softgreen!20,minimum width=9.6cm,minimum height=0.7cm] at (5,4.6) {Result banner: ACCESS GRANTED / DENIED};
+\node[draw,minimum width=4.7cm,minimum height=1.8cm,align=center] at (2.6,3.2) {Waveform\\(raw / after MA)};
+\node[draw,minimum width=4.7cm,minimum height=1.8cm,align=center] at (7.4,3.2) {Long-term PSD\\with $F_0$};
+\node[draw,minimum width=4.7cm,minimum height=1.8cm,align=center] at (2.6,1.1) {MFCC frames\\test vs enrolled};
+\node[draw,minimum width=4.7cm,minimum height=1.8cm,align=center] at (7.4,1.1) {Matching score\\per user + threshold};
+\node[anchor=west] at (0.3,0.12) {Status bar};
+\end{tikzpicture}
+\caption{Layout of the GUI (schematic).}\label{fig:gui}
+\end{figure}
+\begin{table}[htbp]
+\centering\small
+\caption{GUI controls and their actions.}\label{tab:gui}
+\begin{tabularx}{\textwidth}{@{}L{3.3cm} Y@{}}
+\toprule
+\textbf{Control} & \textbf{Action}\\
+\midrule
+Enroll (3 $\times$ 6 s) & Three different prompted sentences; builds and stores the model; auto-sets $\tau$.\\
+Verify (4 s) & Records any speech; identification or verification; banner and plots.\\
+Detect Gender & Records 4~s; shows $F_0$ (autocorrelation), $F_0$ (HPS) and the gender.\\
+Statistical Evaluation & Runs \fn{evaluateDataset} on a chosen dataset folder; offers to apply the EER threshold.\\
+Play Voice & Plays the stored enrolment takes of the named user.\\
+Clear Database & Deletes the models (recordings are kept).\\
+Max-distance slider & Sets $\tau$ live, range $[0.5,15]$.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Dataset Collection}
+\fn{VoiceSecureSystem('collect', name)} records one speaker: \texttt{enroll\_1..3.wav} with three different prompt sentences and \texttt{test\_1..5.wav} with the \emph{same} test phrase for every speaker, so that every impostor in the evaluation says exactly the words of the genuine user. The prompts are listed in Appendix~\ref{app:prompts}. Folder layout:
+\begin{lstlisting}[style=plainstyle]
+dataset/<speaker>/enroll_1.wav ... enroll_3.wav   different sentences (build the model)
+dataset/<speaker>/test_1.wav   ... test_5.wav     same phrase for every speaker
+\end{lstlisting}
+
+\section{Evaluation Engine}
+\fn{evaluateDataset} performs five experiments (Table~\ref{tab:exp}); all use the same random seed, so noise samples are identical in every condition and results are repeatable. Clean enrolment is re-used (cached) between runs unless the option \texttt{noisyEnrol} is set.
+\begin{table}[htbp]
+\centering\small
+\caption{Experiments of \fn{evaluateDataset}.}\label{tab:exp}
+\begin{tabularx}{\textwidth}{@{}c L{4.0cm} Y@{}}
+\toprule
+\textbf{\#} & \textbf{Experiment} & \textbf{Description}\\
+\midrule
+1 & Baseline scores & Distance matrix (test utterances $\times$ models); FAR, FRR, EER, $\tau_{\mathrm{EER}}$, $2\times2$ confusion matrix, closed-set identification matrix\\
+2 & Accuracy vs.\ number of users & 2 to 20 users, 10 random subsets per size; open-set identification and rejection rates\\
+3 & Model comparison & EER of the mean-MFCC baseline vs.\ frame matching on the same-phrase data\\
+4 & Accuracy vs.\ SNR & SNR $\in\{-5,0,5,10,15,20,30,\infty\}$~dB, without and with the MA filter, at fixed $\tau$\\
+5 & Accuracy vs.\ filter length & $L\in\{1,2,3,5,7,9,13\}$ at SNR $\in\{5,10,20,\infty\}$~dB, accuracy at the optimal threshold\\
+\bottomrule
+\end{tabularx}
+\end{table}
+The results are drawn in four figure windows: \fn{plotCore} (accuracy/FAR/FRR versus $\tau$, $2\times2$ confusion matrix, accuracy versus users, genuine/impostor histograms), \fn{plotRobustness} (accuracy versus SNR, versus $L$, model comparison), \fn{plotIdentification} (closed-set $N\times N$ confusion matrix) and \fn{plotFilterAnalysis} (impulse response, pole-zero plot, magnitude responses).
+
+% =====================================================================
+\chapter{Experimental Setup and Results}\label{ch:results}
+% =====================================================================
+This chapter is prepared for the results of your own measurements. Every grey cell, empty frame and underlined slot is to be filled from the MATLAB output (see Appendix~\ref{app:checklist} for the list of figures and tables and the window each one comes from).
+
+\section{Evaluation Protocol}
+\begin{itemize}
+  \item \textbf{Dataset.} $N=$ 25 speakers (at least 20), recorded with(microphone) in the library (room), 16~kHz, mono. Each speaker has 3 enrolment files (different sentences) and 5 test files (the same phrase for every speaker, Appendix~\ref{app:prompts}).
+  \item \textbf{Verification trials.} Every test utterance claims every enrolled user: $N\times5\times N$ trials, of which $N\times5$ are genuine and $N\times5\times(N-1)$ are impostor trials; for $N=20$ this gives $2000$ trials ($100$ genuine, $1900$ impostor). Every impostor says exactly the authorised words (same-phrase attack).
+  \item \textbf{Operating point.} The threshold is the EER threshold $\tau_{\mathrm{EER}}$ unless stated otherwise; the filter length is $L=3$.
+  \item \textbf{Metrics.} FAR, FRR, EER, balanced accuracy $100[1-(\mathrm{FAR}+\mathrm{FRR})/2]$, $2\times2$ and $N\times N$ confusion matrices, open-set identification and rejection rates.
+\end{itemize}
+
+\section{GUI Demonstration}
+Figures~\ref{fig:guiinterface}--\ref{fig:g4} show the working GUI.
+\resultfig{gui_interface}{GUI interface after enrolment.}{fig:guiinterface}{Add the GUI Interface screenshot as \texttt{figures/gui\_interface.png}.}
+\resultfig{gui_enrol}{GUI after enrolment: waveform, long-term PSD with $F_0$, MFCC frames and the enrolment dialog.}{fig:g1}{Screenshot of the GUI after pressing ``Enroll''.}
+\resultfig{GUI Access Denied}{Verification of an impostor: red banner and matching-score bars above the threshold.}{fig:g3}{Screenshot: ACCESS DENIED.}
+\resultfig{gui_granted}{Verification of an enrolled user: green banner, secret message and matching-score bars below the threshold.}{fig:g2}{Screenshot: ACCESS GRANTED.}
+\resultfig{gui_gender}{Gender detection: $F_0$ from the autocorrelation, $F_0$ from the harmonic product spectrum and detected gender.}{fig:g4}{Screenshot of the ``Detect Gender'' result.}
+
+\section{Threshold, FAR, FRR and EER}
+Figure~\ref{fig:farfrr} shows balanced accuracy, FAR and FRR over the threshold; FAR rises and FRR falls with increasing $\tau$ and they cross at the EER. Figure~\ref{fig:hist} shows the genuine and impostor distance distributions that produce these curves.
+\resultfig{eval_far_frr}{Balanced accuracy, FAR and FRR versus threshold $\tau$ (\fn{plotCore}, panel a).}{fig:farfrr}{MATLAB window ``Evaluation - core results'', panel (a).}
+\resultfig{eval_hist}{Distribution of genuine and impostor mean distances (\fn{plotCore}, panel d).}{fig:hist}{MATLAB window ``Evaluation - core results'', panel (d).}
+\begin{table}[htbp]
+\centering\small
+\caption{Summary of results at the EER operating point (\(N=25\) speakers, \(L=3\)).}\label{tab:summary}
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Metric} & \textbf{Measured value}\\
+\midrule
+EER (\%) & 9.10 \\
+Threshold \(\tau_{\mathrm{EER}}\) & 3.661 \\
+FAR at \(\tau_{\mathrm{EER}}\) (\%) & 8.67 \\
+FRR at \(\tau_{\mathrm{EER}}\) (\%) & 9.52 \\
+Balanced accuracy (\%) & 90.91 \\
+Closed-set identification accuracy (\%) & 94.3 \\
+EER, mean-MFCC baseline (\%) & 16.31 \\
+EER, frame matching (\%) & 9.10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\centering\small
+\caption{Verification confusion matrix at \(\tau=\) 3.66.}\label{tab:cm}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& \textbf{Accept} & \textbf{Reject}\\
+\midrule
+\textbf{Genuine} & TA = 95 & FR = 10 \\
+\textbf{Impostor} & FA = 182 & TR = 1918 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\resultfig[0.6]{eval_cm}{Verification confusion matrix drawn by \fn{plotCore} (panel b).}{fig:cm}{MATLAB window ``Evaluation - core results'', panel (b).}
+
+\section{Accuracy versus Number of Enrolled Users}
+With more users the reference sets of different speakers lie closer together and the probability that an impostor frame finds a close enrolled frame increases; the open-set identification rate is therefore expected to decrease slowly with the number of users, while the rejection rate of unknown speakers depends mainly on $\tau$.
+\resultfig{eval_users}{Open-set identification and rejection rate versus number of enrolled users (\fn{plotCore}, panel c).}{fig:users}{MATLAB window ``Evaluation - core results'', panel (c).}
+\begin{resultbox}{Observation}
+With 2 users the enrolled speakers were identified and accepted in 100\% of the trials and with 25 users in 90\%; unknown speakers were rejected in 42\% of the trials at $N=$ 25.
+\end{resultbox}
+
+\section{Effect of Noise and of the Moving-Average Filter}
+Additive noise perturbs the Mel energies, especially in the high-frequency filters where speech energy is low. The MA filter gives an SNR gain of $10\log_{10}L$~dB but removes speech detail (Table~\ref{tab:ma}); the accuracy versus $L$ curve is therefore expected to have an interior optimum that moves to larger $L$ at lower SNR.
+\resultfig{eval_snr}{Balanced accuracy at fixed $\tau$ versus SNR, without and with the MA filter (\fn{plotRobustness}, panel a).}{fig:snr}{MATLAB window ``Evaluation - noise and filter length'', panel (a).}
+\resultfig{eval_ma}{Accuracy at the optimal threshold versus MA length $L$ for several SNR values (\fn{plotRobustness}, panel b).}{fig:ma}{MATLAB window ``Evaluation - noise and filter length'', panel (b).}
+\begin{table}[htbp]
+\centering\small
+\caption{Balanced accuracy (\%) versus SNR at fixed \(\tau = 3.66\).}
+\label{tab:snr_accuracy}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{SNR (dB)} & -5 & 0 & 5 & 10 & 15 & 20 & 30 & clean \\
+\midrule
+No MA filter (\(L=1\)) & 52 & 55 & 56 & 56 & 69 & 81 & 89 & 91 \\
+MA filter (\(L=3\)) & 50 & 49 & 49 & 56 & 73 & 81 & 88 & 91 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\centering\small
+\caption{Accuracy (\%) at the optimal threshold versus filter length \(L\).}
+\label{tab:filter_length}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{SNR} & \(L=1\) & 2 & 3 & 5 & 7 & 9 & 13 \\
+\midrule
+5 dB & 55 & 54 & 52 & 55 & 56 & 57 & 55 \\
+10 dB & 57 & 60 & 61 & 64 & 65 & 64 & 70 \\
+20 dB & 83 & 82 & 85 & 84 & 86 & 87 & 83 \\
+clean & 89 & 89 & 91 & 92 & 93 & 90 & 83 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{resultbox}{Observation}
+\textbf{Observation:} The best filter length was \(L = 9\) at 5 dB, \(L = 13\) at 10 dB, \(L = 9\) at 20 dB and \(L = 7\) for clean speech; the chosen compromise is \(L = 3\).
+\end{resultbox}
+
+\section{Text-Independent Frame Matching versus Mean-MFCC Baseline}
+On same-phrase data the mean-MFCC model mostly compares phonetic content, so it cannot separate a genuine speaker from an impostor saying the same words as well as the frame-matching model does.
+\resultfig[0.6]{eval_methods}{EER of the mean-MFCC baseline and of frame matching on the same-phrase test (\fn{plotRobustness}, panel c).}{fig:methods}{MATLAB window ``Evaluation - noise and filter length'', panel (c).}
+
+\section{Closed-Set Identification}
+\resultfig[0.75]{eval_idcm}{Closed-set identification confusion matrix (nearest model, no threshold), \fn{plotIdentification}.}{fig:idcm}{MATLAB window ``Evaluation - identification confusion matrix''.}
+\begin{resultbox}{Observation}
+\textbf{Observation:} The closed-set identification accuracy is 94.3\%; the most frequent confusion is between speakers Faisal and HasibARCH.
+\end{resultbox}
+
+\section{Gender Detection}
+\begin{table}[htbp]
+\centering\small
+\caption{Gender-detection results.}
+\label{tab:gender}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Speaker} & \textbf{Actual} & \textbf{\(F_0\) ACF (Hz)} & \textbf{\(F_0\) HPS (Hz)} & \textbf{Detected} & \textbf{Correct?} \\
+\midrule
+Speaker 1 & Male & 120 & 118 & Male & Yes \\
+% বাকি ডেটা এখানে বসান
+\bottomrule
+\end{tabular}
+\end{table}
+\end{table}
+
+\section{Filter Analysis}
+The theoretical responses are given in Figure~\ref{fig:pz} and Table~\ref{tab:ma}. Figure~\ref{fig:filt} is the corresponding MATLAB output (\fn{plotFilterAnalysis}): impulse response, pole-zero plot and magnitude responses of the MA filters and of the pre-emphasis filter.
+\resultfig{eval_filter}{Filter analysis produced by \fn{plotFilterAnalysis}.}{fig:filt}{MATLAB window ``Evaluation - filter analysis''.}
+
+\section{Discussion of Results}
+\begin{itemize}
+    \item \textbf{Security--usability trade-off.} The FAR/FRR curves show that no threshold removes both error types; \(\tau_{\text{EER}}\) balances them and an application-specific \(\tau\) is a policy decision made with the GUI slider. Observed: \textit{The curves intersect at the EER of 9.1\%, providing the best balance before the trade-off heavily penalizes either security or usability.}
+    
+    \item \textbf{Same-phrase attack.} Frame matching is expected to keep identity and ignore content; compare the two EER values in Table 6.1. Observed: \textit{Frame matching significantly reduced the EER from 16.3\% (mean-MFCC baseline) to 9.1\%, demonstrating its effectiveness against content variations.}
+    
+    \item \textbf{Noise.} The MA filter should help at low SNR and cost accuracy for clean speech or large \(L\). Observed: \textit{The MA filter slightly degraded accuracy at very low SNRs (\(-5\) to 5 dB) but improved performance at 15 dB. However, using a large filter length (\(L=13\)) degraded accuracy for clean speech compared to a smaller length like \(L=7\).}
+    
+    \item \textbf{Scalability.} Accuracy as a function of the number of users (Figure 6.9). Observed: \textit{While the identification of enrolled speakers remained relatively stable (\(\sim\)90\%) as the user base grew to 20, the system's ability to reject unknown impostors dropped drastically from 80\% to 42\%.}
+\end{itemize}
+
+% =====================================================================
+\chapter{Syllabus Coverage and External Resources}\label{ch:syllabus}
+% =====================================================================
+\section{Topics from the Course Syllabus}
+The program applies the topics of Experiments 1--9 of the course~\cite{oppenheim2010,proakis2007}; the experiment tags are repeated next to the code in \fn{\codefile}.
+\begin{table}[htbp]
+\centering\small
+\caption{Syllabus experiments and where they are used.}\label{tab:syl}
+\begin{tabularx}{\textwidth}{@{}L{1.7cm}L{5.0cm}Y@{}}
+\toprule
+\textbf{Exp.} & \textbf{Syllabus topic} & \textbf{Use in the project}\\
+\midrule
+1, 2 & Signal operations, linear convolution & Moving-average filter and pre-emphasis implemented as convolution (\fn{causalConv}).\\
+3 & Sampling, Nyquist criterion & $f_s=16$~kHz, Nyquist 8~kHz; Mel band limited to 4~kHz; sampling-rate conversion of recordings.\\
+4 & Autocorrelation, normalised correlation, WGN and SNR, periodicity in noise & Pitch ($F_0$) estimation; noise injection at a given SNR (\fn{addNoise}).\\
+5, 6 & $z$-transform, pole-zero plot, stability & $H(z)$ of the MA and pre-emphasis filters; pole-zero figure; FIR stability.\\
+7 & Power spectrum, DTFT & Frame power spectrum, long-term PSD, filter frequency response.\\
+8 & DFT/FFT, zero padding, circular vs.\ linear & Every spectrum; FFT-based autocorrelation with $2N$ zero padding.\\
+9 & Window functions (Hamming, Bartlett) & Hamming frame window; Mel filters are Bartlett (triangular) windows.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Material Adopted from Outside the Syllabus}
+\begin{table}[htbp]
+\centering\small
+\caption{External concepts and how they were adopted.}\label{tab:ext}
+\begin{tabularx}{\textwidth}{@{}L{3.7cm}L{3.5cm}Y@{}}
+\toprule
+\textbf{Topic} & \textbf{Source} & \textbf{How it was adopted}\\
+\midrule
+Mel scale, log-compression, DCT: MFCC & Stevens et al.~\cite{stevens1937}; Davis \& Mermelstein~\cite{davis1980} & 26-filter Mel bank, log floor, orthonormal DCT, $c_1..c_{13}$.\\
+Source--filter speech model, short-time analysis & Rabiner \& Schafer~\cite{rabiner1978} & 20~ms framing, interpretation of the cepstrum.\\
+Energy-based voice-activity detection & Rabiner \& Schafer~\cite{rabiner1978} & 25~dB frame-energy gate.\\
+Nearest-neighbour frame matching, text-independent verification & Reynolds~\cite{reynolds2002}; Kinnunen \& Li~\cite{kinnunen2010} & Speaker model and mean nearest-frame distance.\\
+FAR, FRR, EER, balanced accuracy & Jain et al.~\cite{jain2011} & Threshold calibration and evaluation.\\
+Pitch by autocorrelation, harmonic product spectrum & Rabiner~\cite{rabiner1977}; Noll~\cite{noll1970} & $F_0$ estimation and PSD cross-check.\\
+Welch periodogram & Welch~\cite{welch1967} & Long-term PSD display.\\
+Window sidelobe comparison & Harris~\cite{harris1978} & Hamming vs.\ rectangular.\\
+MATLAB \texttt{uifigure} GUI programming & MATLAB documentation & Interface, \texttt{audiorecorder}, \texttt{uiconfirm}.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Mapping to Program Outcomes}
+\begin{table}[htbp]
+\centering\small
+\caption{Program outcomes addressed.}\label{tab:po}
+\begin{tabularx}{\textwidth}{@{}l L{3.4cm} Y@{}}
+\toprule
+\textbf{PO} & \textbf{Outcome} & \textbf{Evidence in this project}\\
+\midrule
+PO1 & Engineering knowledge & DSP theory applied to speech (Chapter~\ref{ch:theory}).\\
+PO2 & Problem analysis & Requirements, same-phrase problem, trade-offs (Chapter~\ref{ch:analysis}).\\
+PO3 & Design of solutions & Pipeline design with justified alternatives (Chapter~\ref{ch:strategy}).\\
+PO4 & Investigation & Dataset, five experiments, statistical metrics (Chapter~\ref{ch:results}).\\
+PO5 & Modern tool usage & MATLAB implementation, GUI, \LaTeX{} documentation.\\
+PO8 & Ethics & Privacy, misuse and fairness discussion (Chapter~\ref{ch:discussion}).\\
+PO10 & Communication & This report and the accompanying slides.\\
+PO12 & Life-long learning & Self-study of MFCC, speaker verification and biometric evaluation.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\chapter{Discussion: Limitations, Security and Ethics}\label{ch:discussion}
+% =====================================================================
+\section{Limitations}
+\begin{itemize}
+  \item \textbf{Educational prototype.} There is no liveness or anti-spoofing check: a replayed recording or synthetic speech is accepted if its features are close enough. Voice data and models are stored unencrypted.
+  \item \textbf{Small enrolment.} A model is built from three sentences of 6~s; the automatic threshold is calibrated from only these takes and is therefore approximate. The evaluation dataset (N speakers, 5 test takes each) is small.
+  \item \textbf{Pitch estimator.} The autocorrelation estimator takes the \emph{strongest} peak in the lag range, so a pitch-period multiple can occasionally be selected; this is why the HPS estimate is displayed as a cross-check.
+  \item \textbf{Gender detection.} A single 165~Hz boundary misclassifies voices in the overlap region of the two ranges; for this reason gender is reported but not used in the access rule.
+  \item \textbf{Condition mismatch.} By default enrolment is clean and testing may be noisy (\texttt{noisyEnrol = false}); a different microphone or room between enrolment and verification shifts the MFCCs. Models must be re-enrolled when the filter length changes.
+  \item \textbf{Computation.} Frame matching needs $T\times800$ distance evaluations per user; it is fast with one matrix product but grows with the number of users.
+\end{itemize}
+
+\section{Security Considerations}
+Practical voice-authentication systems add liveness detection, challenge phrases (text-prompted verification) and multi-factor authentication. Voice templates should be encrypted or transformed (cancelable biometrics); ordinary hashing is unsuitable because it destroys the distance information. The implemented defence against the simplest attack---an impostor repeating the genuine user's words---is the text-independent frame model.
+
+\section{Ethical and Societal Aspects}
+Voice models are personal biometric data. Their collection requires informed consent, a stated purpose, minimal retention and compliance with data-protection rules. The speakers recorded for the dataset consented to the use of their voices for this course project. Performance should be validated across age, gender and accent groups to avoid unequal error rates; a pitch-based gender label can be wrong for atypical voices and must not be used to exclude users.
+
+% =====================================================================
+\chapter{Conclusion and Future Work}\label{ch:conclusion}
+% =====================================================================
+\section{Conclusion}
+A complete voice-based secure access system was designed and implemented from DSP fundamentals in a single MATLAB file. DC removal, a moving-average filter and pre-emphasis condition the signal; framing with VAD and Hamming windowing make it analysable; the FFT, Mel filterbank, logarithm and DCT turn each speech frame into a 13-dimensional MFCC vector; nearest-frame matching against pooled enrolment frames makes the decision independent of what is said; and an EER-calibrated threshold controls the FAR--FRR trade-off. Autocorrelation and harmonic-product-spectrum pitch estimates provide gender detection. On a dataset of 25 speakers the system reached an EER of 9.1\% and a balanced accuracy of 90.9\%, and the frame model lowered the same-phrase EER from 16.3\% (mean-MFCC baseline) to 9.1\%.
+
+\section{Future Work}
+\begin{itemize}
+  \item Cepstral mean and variance normalisation (CMVN) and delta features.
+  \item i-vector or neural speaker embeddings, GMM--UBM models.
+  \item Liveness and replay-attack detection (anti-spoofing).
+  \item Noisy or multi-condition enrolment and a stronger denoiser (Wiener filter, spectral subtraction).
+  \item Combining $F_0$ and the PSD centroid in a learned gender classifier.
+\end{itemize}
+
+% =====================================================================
+\begin{thebibliography}{99}
+\bibitem{oppenheim2010} A. V. Oppenheim and R. W. Schafer, \emph{Discrete-Time Signal Processing}, 3rd ed. Pearson, 2010.
+\bibitem{proakis2007} J. G. Proakis and D. G. Manolakis, \emph{Digital Signal Processing: Principles, Algorithms, and Applications}, 4th ed. Pearson, 2007.
+\bibitem{rabiner1978} L. R. Rabiner and R. W. Schafer, \emph{Digital Processing of Speech Signals}. Prentice-Hall, 1978.
+\bibitem{davis1980} S. B. Davis and P. Mermelstein, ``Comparison of parametric representations for monosyllabic word recognition in continuously spoken sentences,'' \emph{IEEE Trans. Acoust., Speech, Signal Process.}, vol. 28, no. 4, pp. 357--366, 1980.
+\bibitem{stevens1937} S. S. Stevens, J. Volkmann and E. B. Newman, ``A scale for the measurement of the psychological magnitude pitch,'' \emph{J. Acoust. Soc. Am.}, vol. 8, no. 3, pp. 185--190, 1937.
+\bibitem{harris1978} F. J. Harris, ``On the use of windows for harmonic analysis with the discrete Fourier transform,'' \emph{Proc. IEEE}, vol. 66, no. 1, pp. 51--83, 1978.
+\bibitem{rabiner1977} L. R. Rabiner, ``On the use of autocorrelation analysis for pitch detection,'' \emph{IEEE Trans. Acoust., Speech, Signal Process.}, vol. 25, no. 1, pp. 24--33, 1977.
+\bibitem{noll1970} A. M. Noll, ``Pitch determination of human speech by the harmonic product spectrum, the harmonic sum spectrum, and a maximum likelihood estimate,'' in \emph{Proc. Symp. Computer Processing in Communications}, Polytechnic Press, Brooklyn, NY, 1970, pp. 779--797.
+\bibitem{welch1967} P. D. Welch, ``The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms,'' \emph{IEEE Trans. Audio Electroacoust.}, vol. 15, no. 2, pp. 70--73, 1967.
+\bibitem{reynolds2002} D. A. Reynolds, ``An overview of automatic speaker recognition technology,'' in \emph{Proc. IEEE ICASSP}, 2002, vol. 4, pp. IV-4072--IV-4075.
+\bibitem{kinnunen2010} T. Kinnunen and H. Li, ``An overview of text-independent speaker recognition: From features to supervectors,'' \emph{Speech Communication}, vol. 52, no. 1, pp. 12--40, 2010.
+\bibitem{jain2011} A. K. Jain, A. Ross and K. Nandakumar, \emph{Introduction to Biometrics}. Springer, 2011.
+\bibitem{titze1994} I. R. Titze, \emph{Principles of Voice Production}. Prentice Hall, 1994.
+\end{thebibliography}
+
+% =====================================================================
+\appendix
+\chapter{Complete MATLAB Source Code}\label{app:code}
+% =====================================================================
+The complete source of \fn{\codefile} is printed below. It is read from the file at compile time, so the report always shows the version that produced the results.
+
+\IfFileExists{\codefile}{%
+  \lstinputlisting[caption={\fn{\codefile} --- complete source.}]{\codefile}}{%
+  \fcolorbox{gray!60}{white}{\parbox{0.9\textwidth}{\centering\itshape\color{gray}
+  Place \texttt{\codefile} in the same folder as this \LaTeX{} file to print the complete source code here.}}}
+
+% =====================================================================
+\chapter{How to Run and Reproduce}\label{app:run}
+% =====================================================================
+\begin{enumerate}
+  \item Save \fn{\codefile} in a folder (MATLAB R2019b or newer, microphone, no toolbox).
+  \item \textbf{GUI:} run \texttt{VoiceSecureSystem}; enrol at least two users (three sentences each), then press \emph{Verify} and say any sentence.
+  \item \textbf{Dataset:} for every speaker run \texttt{VoiceSecureSystem('collect','name')}; this creates \texttt{dataset/name/enroll\_1..3.wav} and \texttt{test\_1..5.wav}.
+  \item \textbf{Evaluation:} run \texttt{R = VoiceSecureSystem('evaluate','dataset')} (or press \emph{Statistical Evaluation}); four figure windows open and the EER, FAR/FRR and identification accuracy are printed in the command window.
+  \item Save each figure as PNG into a \texttt{figures} folder next to this \LaTeX{} file under the names of Table~\ref{tab:checklist} (for example with the \emph{Save As} command of the figure window or an export of each panel); the empty frames of Chapter~\ref{ch:results} are then replaced automatically.
+  \item Enter the printed numbers in the grey cells and underlined slots, set the names and IDs on the cover (top of the \texttt{.tex} file), and compile twice with \texttt{pdflatex}.
+\end{enumerate}
+
+% =====================================================================
+\chapter{Checklist of Result Figures and Tables}\label{app:checklist}
+% =====================================================================
+\begin{table}[htbp]
+\centering\small
+\caption{Figures to insert (PNG files in the folder \texttt{figures}) and values to fill.}\label{tab:checklist}
+\begin{tabularx}{\textwidth}{@{}L{3.3cm}L{5.4cm}Y@{}}
+\toprule
+\textbf{File name} & \textbf{Source in MATLAB} & \textbf{Used in}\\
+\midrule
+\texttt{gui\_enrol} & GUI window after enrolment & Fig.~\ref{fig:g1}\\
+\texttt{gui\_interface} & GUI interface after enrolment & Fig.~\ref{fig:guiinterface}\\
+\texttt{gui\_granted} & GUI window, ACCESS GRANTED & Fig.~\ref{fig:g2}\\
+\texttt{GUI Access Denied.png} & GUI window, ACCESS DENIED & Fig.~\ref{fig:g3}\\
+\texttt{gui\_gender} & GUI window after ``Detect Gender'' & Fig.~\ref{fig:g4}\\
+\texttt{eval\_far\_frr} & ``core results'', panel (a) & Fig.~\ref{fig:farfrr}\\
+\texttt{eval\_cm} & ``core results'', panel (b) & Fig.~\ref{fig:cm}\\
+\texttt{eval\_users} & ``core results'', panel (c) & Fig.~\ref{fig:users}\\
+\texttt{eval\_hist} & ``core results'', panel (d) & Fig.~\ref{fig:hist}\\
+\texttt{eval\_snr} & ``noise and filter length'', panel (a) & Fig.~\ref{fig:snr}\\
+\texttt{eval\_ma} & ``noise and filter length'', panel (b) & Fig.~\ref{fig:ma}\\
+\texttt{eval\_methods} & ``noise and filter length'', panel (c) & Fig.~\ref{fig:methods}\\
+\texttt{eval\_idcm} & ``identification confusion matrix'' & Fig.~\ref{fig:idcm}\\
+\texttt{eval\_filter} & ``filter analysis'' & Fig.~\ref{fig:filt}\\
+\midrule
+\multicolumn{3}{@{}L{0.97\textwidth}@{}}{\textbf{Tables to fill:} Table~\ref{tab:summary} (summary), Table~\ref{tab:cm} (verification confusion matrix), Table~\ref{tab:snr} (accuracy vs.\ SNR), Table~\ref{tab:L} (accuracy vs.\ $L$), Table~\ref{tab:gender} (gender test).}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\chapter{Recording Prompts}\label{app:prompts}
+% =====================================================================
+\textbf{Enrolment sentences} (different for each take; phonetically varied):
+\begin{enumerate}
+  \item The quick brown fox jumps over the lazy dog, and the river runs past the old stone bridge.
+  \item Please count from twenty one to forty, and then say the days of the week slowly.
+  \item She sells sea shells by the sea shore, while the sun sets behind the quiet green hills.
+  \item Pack my box with five dozen liquor jugs, and bring them to the garage before midnight.
+\end{enumerate}
+\textbf{Test phrase} (the same for every speaker): ``Open the door, this is my voice, please let me in.''
+
+\textbf{Secret message} revealed on access: ``The eagle flies at midnight''.
+
+\end{document}
